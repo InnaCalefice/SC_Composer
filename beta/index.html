@@ -121,6 +121,7 @@ header .spacer { flex:1; min-width:12px; }
 .hbtn:active { transform:translateY(1px); }
 .hbtn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .hbtn.ok { color:var(--success); border-color:var(--success-border); }
+#ftAutoColor[aria-pressed="true"] { border-color:var(--interactive); background:var(--interactive-subtle); color:var(--text-primary); }
 .hbtn-icon { padding:5px 9px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface-elevated); color:var(--text-secondary); cursor:pointer; font-size:13px; transition:all .15s; }
 .hbtn-icon:hover { color:var(--text-primary); border-color:var(--border-strong); background:var(--surface-hover); }
 
@@ -250,8 +251,10 @@ header .spacer { flex:1; min-width:12px; }
 .upload-row input { position:absolute; inset:0; opacity:0; cursor:pointer; }
 
 /* ── Canvas area ── */
-.canvas-area { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface-workspace); background-image:radial-gradient(ellipse at 50% 38%,#20272d 0%,#171d22 68%,#13181d 100%); position:relative; padding:24px; overflow:hidden; min-width:0; }
-.format-bar { position:absolute; top:10px; left:50%; transform:translateX(-50%); display:flex; gap:1px; background:var(--surface-panel); border:1px solid var(--border); border-radius:10px; padding:3px; z-index:10; box-shadow:0 4px 12px rgba(0,0,0,.20); }
+.canvas-workspace { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--surface-workspace); }
+.format-row { flex:none; position:relative; display:flex; justify-content:center; padding:8px; z-index:10; }
+.canvas-area { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface-workspace); background-image:radial-gradient(ellipse at 50% 38%,#20272d 0%,#171d22 68%,#13181d 100%); position:relative; padding:24px; overflow:hidden; min-width:0; }
+.format-bar { display:flex; gap:1px; max-width:100%; overflow-x:auto; background:var(--surface-panel); border:1px solid var(--border); border-radius:10px; padding:3px; box-shadow:0 4px 12px rgba(0,0,0,.20); }
 .fmt-btn { padding:4px 9px; border-radius:7px; border:none; background:none; color:var(--text-muted); cursor:pointer; font-size:var(--font-sm); font-weight:600; transition:all .15s; text-align:center; line-height:1.2; }
 .fmt-btn:hover { color:var(--text-secondary); background:var(--surface-elevated); }
 .fmt-btn.active { background:var(--surface-elevated); color:var(--text-primary); box-shadow:0 1px 3px rgba(0,0,0,.35); }
@@ -264,6 +267,9 @@ header .spacer { flex:1; min-width:12px; }
 .props-header { padding:12px 14px 11px; border-bottom:1px solid var(--border-subtle); flex-shrink:0; display:flex; align-items:center; justify-content:space-between; }
 .props-header-title { font-size:var(--font-md); font-weight:600; letter-spacing:-.1px; color:var(--text-secondary); }
 .props-content { display:flex; flex-direction:column; gap:4px; padding:12px 10px 8px; }
+.add-elements { padding:10px 10px 4px; border-bottom:1px solid var(--border-subtle); }
+.add-elements-title { font-size:var(--font-xs); font-weight:600; color:var(--text-muted); margin-bottom:6px; }
+.add-elements #noSelectionCard { padding:0; }
 .prop-section { display:flex; flex-direction:column; gap:7px; background:transparent; border:none; border-radius:0; padding:10px 0 4px; }
 .prop-title { font-size:var(--font-sm); font-weight:600; letter-spacing:.1px; color:var(--text-secondary); margin:0; padding:0 0 6px; border-bottom:1px solid var(--border-subtle); cursor:pointer; user-select:auto; display:flex; align-items:center; justify-content:space-between; }
 .prop-title::after { content:'▾'; font-size:13px; color:var(--text-muted); transition:transform .2s; margin-left:4px; flex-shrink:0; }
@@ -791,6 +797,11 @@ input[type="range"]::-webkit-slider-thumb:hover { box-shadow: 0 0 0 3px var(--in
 .typo-selection-card summary::after { content:'▸'; color:var(--text-muted); }
 .typo-selection-card[open] summary { margin-bottom:10px; }
 .typo-selection-card[open] summary::after { content:'▾'; }
+#ribbonTypography > summary, #customRibbonShape > summary { cursor:pointer; list-style:none; margin-bottom:0; }
+#ribbonTypography > summary::-webkit-details-marker, #customRibbonShape > summary::-webkit-details-marker { display:none; }
+#ribbonTypography > summary::after, #customRibbonShape > summary::after { content:'▸'; color:var(--text-muted); }
+#ribbonTypography[open] > summary, #customRibbonShape[open] > summary { margin-bottom:10px; }
+#ribbonTypography[open] > summary::after, #customRibbonShape[open] > summary::after { content:'▾'; }
 
 
 /* ── Motion PoC ───────────────────────────────────────────── */
@@ -1376,7 +1387,8 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
   <div id="resizeLeft" class="resize-handle" title="Panel-Breite anpassen"></div>
 
   <!-- CENTER: Canvas -->
-  <div class="canvas-area">
+  <div class="canvas-workspace">
+    <div class="format-row">
     <div class="format-bar">
       <button class="fmt-btn active" data-ratio="1:1" title="360 × 360 px"><span class="fmt-px">360 × 360</span><span class="fmt-ratio">1:1</span></button>
       <button class="fmt-btn" data-ratio="4:3" title="1200 × 900 px"><span class="fmt-px">1200 × 900</span><span class="fmt-ratio">4:3</span></button>
@@ -1396,6 +1408,8 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       <span style="color:#666;font-size:11px;">px</span>
       <button id="customFmtApply" style="padding:4px 10px;border:none;border-radius:5px;background:#0028A5;color:#fff;font-size:11px;cursor:pointer;">OK</button>
     </div>
+    </div>
+    <div class="canvas-area">
     <canvas id="mainCanvas" draggable="false"></canvas>
     <!-- Phase 5C: Alignment & Distribution toolbar — shown when ≥2 objects selected -->
     <div id="alignToolbar" role="toolbar" aria-label="Alignment tools">
@@ -1467,12 +1481,24 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       <span class="cnc-tip" data-tip="Zeigt die Sicherheitszone (6 % der kürzeren Seite Abstand zum Rand). Composer-Regel – das Brandcenter definiert Ränder je Format, nennt dafür aber keinen festen Prozentwert." style="pointer-events:auto;">ℹ</span>
     </button>
     <textarea id="ftInlineEditor" style="display:none;position:fixed;z-index:9999;background:transparent;border:none;outline:2px dashed rgba(56,120,240,0.7);outline-offset:2px;resize:none;overflow:hidden;padding:0;margin:0;line-height:1.2;font-family:inherit;color:inherit;caret-color:#3878f0;border-radius:2px;"></textarea>
+    </div>
   </div>
 
   <div id="resizeRight" class="resize-handle" title="Panel-Breite anpassen"></div>
 
   <!-- RIGHT: Properties -->
   <div class="props">
+    <div class="add-elements" aria-label="Elemente hinzufügen">
+      <div class="add-elements-title">Elemente hinzufügen</div>
+      <div id="noSelectionCard" class="prop-section">
+        <label style="display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:var(--surface-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:var(--font-base);font-weight:600;color:var(--text-secondary);width:100%;box-sizing:border-box;transition:all .15s;">
+          <input type="file" accept="image/*" id="noSelProductInput" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="2" width="12" height="10" rx="1.5"/><path d="M1 9l3.5-3.5L7 8l2-2 4 4"/><circle cx="4" cy="5.5" r="1" fill="currentColor" stroke="none"/></svg>
+          Produkt hochladen
+        </label>
+      </div>
+      <button id="addFtBtn">＋ Textblock hinzufügen</button>
+    </div>
     <!-- Object type header — updated dynamically by JS -->
     <div id="inspObjHeader" class="insp-obj-header" style="display:none">
       <div class="insp-obj-icon" id="inspObjIcon">
@@ -1487,24 +1513,6 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       <span class="props-header-title">Eigenschaften</span>
     </div>
     <div class="props-content">
-
-    <!-- ── Freitext hinzufügen ── -->
-    <button id="addFtBtn">＋ Textblock hinzufügen</button>
-
-    <!-- ── Kein-Element-Zustand ── -->
-    <div id="noSelectionCard" class="prop-section" style="display:none">
-      <div style="font-size:var(--font-xs);color:var(--text-muted);text-align:center;padding:4px 0 8px;">Element auswählen oder hinzufügen</div>
-      <label style="display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:var(--surface-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:var(--font-base);font-weight:600;color:var(--text-secondary);width:100%;box-sizing:border-box;transition:all .15s;">
-        <input type="file" accept="image/*" id="noSelProductInput" style="display:none;">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="2" width="12" height="10" rx="1.5"/><path d="M1 9l3.5-3.5L7 8l2-2 4 4"/><circle cx="4" cy="5.5" r="1" fill="currentColor" stroke="none"/></svg>
-        Produkt hochladen
-      </label>
-      <button id="noSelAddBadge" style="background:var(--surface-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:var(--font-base);font-weight:600;color:var(--text-secondary);cursor:pointer;width:100%;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:7px;">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5.5"/><path d="M7 4.5v5M4.5 7h5" stroke-linecap="round"/></svg>
-        Badge hinzufügen
-      </button>
-    </div>
-
 
     <div class="prop-section" data-ctx="product">
       <div class="prop-title">Bild</div>
@@ -1598,8 +1606,6 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       <button id="cropResetBtn" class="isp-btn-tertiary" style="margin-top:4px;">✕ Crop zurücksetzen</button>
     </div>
 
-    <div class="divider"></div>
-
     <!-- PRODUCT 2 -->
     <div class="prop-section collapsed" data-ctx="product2" style="display:none">
       <div class="prop-title">Zweites Bild</div>
@@ -1624,44 +1630,24 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       <button id="p2DeleteBtn" class="isp-btn-secondary" style="display:none;margin-top:5px;color:var(--danger-action);border-color:var(--danger-border);">✕ Entfernen</button>
     </div>
 
-    <div class="divider"></div>
-
-    <!-- RIBBON -->
-    <div class="prop-section" data-ctx="badge" style="display:none">
-      <div class="prop-title">
-        <span>Ribbon</span>
-        <button id="addBadge2Btn" title="Zweites Ribbon hinzufügen" style="display:none;background:var(--surface-elevated);border:1px solid var(--border);color:var(--text-muted);border-radius:var(--radius-xs);font-size:var(--font-sm);cursor:pointer;padding:1px 8px;line-height:1.8;">+</button>
-      </div>
-      <div style="margin-bottom:8px;">
-        <div class="insp-sub-label">Eigene Form</div>
-        <div style="display:flex;gap:5px;align-items:center;flex-wrap:nowrap;margin-bottom:7px;margin-top:4px;">
-          <label title="Eigene SVG-Vorlage hochladen" style="flex:1;height:26px;border-radius:var(--radius-sm);background:var(--surface-elevated);cursor:pointer;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:var(--font-xs);font-weight:600;color:var(--text-muted);white-space:nowrap;gap:4px;transition:all .15s;">
-            <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5.5 1v9M1 5.5h9"/></svg>
-            SVG
-            <input type="file" id="svgShapeInput" accept=".svg,image/svg+xml" style="display:none">
-          </label>
-          <button id="svgShapeClear" style="display:none;padding:2px 6px;border:none;background:var(--danger-bg);color:var(--danger);border-radius:var(--radius-xs);font-size:var(--font-sm);cursor:pointer;">✕</button>
-        </div>
-      </div>
-      <div id="stickerRows" style="display:none;">
-        <div class="prop-row"><span class="prop-label">Breite</span><span class="prop-val" id="stickerAspectVal">2.5×</span></div>
-        <input type="range" id="stickerAspectSlider" min="10" max="60" value="25">
-        <div id="stickerCornerRow" class="prop-row" style="margin-top:6px;"><span class="prop-label">Eckenradius</span><span class="prop-val" id="stickerCornerVal">38%</span></div>
-        <input id="stickerCornerSlider" type="range" min="5" max="98" value="38">
-      </div>
-      <div class="prop-row"><span class="prop-label">Größe</span><span class="prop-val" id="shapeSizeVal">100%</span></div>
-      <input type="range" id="shapeSize" min="20" max="250" value="100">
-    </div>
-
     <!-- TEXT -->
     <div class="prop-section badge-sub" data-ctx="badge" style="display:none">
-      <div class="prop-title">Text</div>
+      <div class="prop-title" id="badgeTextTitle">Text</div>
       <div id="priceRow" style="display:none;margin-bottom:5px;">
+        <label class="insp-sub-label" for="priceInput" style="display:block;">Preis</label>
         <input class="pi" id="priceInput" placeholder="99.–" style="font-size:15px;font-weight:700;text-align:center;">
+        <label class="insp-sub-label" for="priceKindInput" style="display:block;margin-top:8px;">Preisart</label>
+        <select id="priceKindInput" class="pi" style="width:100%;padding:7px 8px;">
+          <option value="top">Aktionspreis</option>
+          <option value="mt">pro Monat</option>
+          <option value="ab-mt">ab … pro Monat</option>
+        </select>
+        <div id="smartPriceLayoutHint" role="status" style="display:none;margin-top:7px;font-size:10px;color:var(--text-muted);line-height:1.4;"></div>
+        <button type="button" id="smartPriceReflowBtn" class="isp-btn-secondary" style="display:none;width:100%;margin-top:7px;">Layout neu anordnen</button>
         <div id="mtHint" style="font-size:10px;color:#666;text-align:center;margin-top:2px;">/Mt wird automatisch angezeigt</div>
-        <div id="streichRow" style="display:none;">
-          <input class="pi" id="streichpreisInput" placeholder="Streichpreis (z.B. 149.–)" style="margin-top:6px;font-size:12px;text-align:center;color:#aaa;">
-          <div style="font-size:10px;color:#666;text-align:center;margin-top:2px;">leer lassen = kein Streichpreis</div>
+        <div id="streichRow" style="display:none;margin-top:8px;">
+          <label class="insp-sub-label" for="streichpreisInput" style="display:block;">Streichpreis (optional)</label>
+          <input class="pi" id="streichpreisInput" placeholder="z.B. 149.–" style="font-size:12px;text-align:center;">
         </div>
       </div>
       <div id="txt12Row">
@@ -1672,6 +1658,9 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
           <textarea class="pi" id="txt2" placeholder="Zusatztext" rows="2" style="resize:vertical;min-height:60px;line-height:1.45;padding:9px 10px;font-family:inherit;white-space:pre-wrap;"></textarea>
         </div>
         <div id="ribbonTextOverflow" role="status" hidden style="margin-top:8px;padding:8px;color:var(--warning);background:var(--warning-bg);border:1px solid var(--warning-border);border-radius:var(--radius-sm);font-size:12px;">Der Text passt nicht vollständig in den Ribbon. Bitte Text kürzen oder Ribbon vergrößern.</div>
+      </div>
+      <details id="ribbonTypography" class="typo-card">
+        <summary class="typo-card-head"><span class="typo-card-title">Typografie</span></summary>
         <details id="ribbonFormatting" class="typo-card typo-selection-card">
           <summary class="typo-card-head"><div><div class="typo-card-title">Auswahl formatieren</div><div class="typo-card-help">Haupttext markieren, dann Format anwenden</div></div><span class="typo-selection-badge">Auswahl</span></summary>
           <div id="ribbonInlineFormat" class="typo-format-controls">
@@ -1683,7 +1672,6 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
             </div></div>
           </div><div style="margin-top:9px;display:flex;justify-content:flex-end"><button type="button" class="hbtn" id="ribbonResetFormatting" title="Individuelle Schriftstärken und Größen entfernen">↺ Formatierung zurücksetzen</button></div><div id="ribbonFmtHint" class="typo-status-hint">Text markieren → Gewicht oder Größe wählen</div>
         </details>
-      </div>
       <div class="typo-card typo-block-card">
         <div class="typo-card-head"><div><div class="typo-card-title">Textblock</div><div class="typo-card-help">Einstellungen für den gesamten Ribbon-Text</div></div><span class="typo-block-badge">Gesamt</span></div>
         <div class="prop-row typo-font-row"><span class="prop-label">Grundschrift</span><div style="display:flex;gap:5px;flex:1;min-width:0;"><select id="fontSelect" class="sel-res" style="flex:1;min-width:0;"><option value="">System</option></select><label class="typo-upload-btn" title="Schriftdatei laden">↑<input type="file" accept=".ttf,.otf,.woff,.woff2" id="fontFileInput" style="display:none" multiple></label></div></div>
@@ -1701,6 +1689,34 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
           <div id="swGradFlipBtn" title="Gradient umkehren" style="width:22px;height:22px;border-radius:4px;cursor:pointer;border:2px solid transparent;background:#1e1e1e;display:none;flex-shrink:0;align-items:center;justify-content:center;font-size:13px;line-height:1;transition:border-color .15s;">↕</div>
         </div>
       </div>
+      </details>
+    </div>
+
+    <!-- RIBBON -->
+    <div class="prop-section" data-ctx="badge" style="display:none">
+      <div class="prop-title">
+        <span>Ribbon</span>
+        <button id="addBadge2Btn" title="Zweites Ribbon hinzufügen" style="display:none;background:var(--surface-elevated);border:1px solid var(--border);color:var(--text-muted);border-radius:var(--radius-xs);font-size:var(--font-sm);cursor:pointer;padding:1px 8px;line-height:1.8;">+</button>
+      </div>
+      <div id="stickerRows" style="display:none;">
+        <div class="prop-row"><span class="prop-label">Breite</span><span class="prop-val" id="stickerAspectVal">2.5×</span></div>
+        <input type="range" id="stickerAspectSlider" min="10" max="60" value="25">
+        <div id="stickerCornerRow" class="prop-row" style="margin-top:6px;"><span class="prop-label">Eckenradius</span><span class="prop-val" id="stickerCornerVal">38%</span></div>
+        <input id="stickerCornerSlider" type="range" min="5" max="98" value="38">
+      </div>
+      <div class="prop-row"><span class="prop-label">Größe</span><span class="prop-val" id="shapeSizeVal">100%</span></div>
+      <input type="range" id="shapeSize" min="20" max="250" value="100">
+      <details id="customRibbonShape" class="typo-card">
+        <summary class="typo-card-head"><span class="typo-card-title">Eigene SVG-Form</span></summary>
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:nowrap;margin-bottom:7px;margin-top:4px;">
+          <label title="Eigene SVG-Vorlage hochladen" style="flex:1;height:26px;border-radius:var(--radius-sm);background:var(--surface-elevated);cursor:pointer;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:var(--font-xs);font-weight:600;color:var(--text-muted);white-space:nowrap;gap:4px;transition:all .15s;">
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5.5 1v9M1 5.5h9"/></svg>
+            SVG
+            <input type="file" id="svgShapeInput" accept=".svg,image/svg+xml" style="display:none">
+          </label>
+          <button id="svgShapeClear" style="display:none;padding:2px 6px;border:none;background:var(--danger-bg);color:var(--danger);border-radius:var(--radius-xs);font-size:var(--font-sm);cursor:pointer;">✕</button>
+        </div>
+      </details>
     </div>
 
     <!-- ICON -->
@@ -1730,8 +1746,6 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       </div>
     </div>
 
-    <div class="divider"></div>
-
     <div class="prop-section collapsed" data-ctx="always">
       <div class="prop-title">Swisscom Stripe</div>
       <div class="toggle-row">
@@ -1745,8 +1759,6 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       <div class="prop-row" id="stripeWidthRow" style="display:none"><span class="prop-label">Dicke</span><span class="prop-val" id="stripeWidthVal">100%</span></div>
       <input type="range" id="stripeWidthSlider" min="10" max="600" value="100" style="display:none">
     </div>
-
-    <div class="divider"></div>
 
     <!-- LABEL -->
     <div class="prop-section collapsed" data-ctx="label" style="display:none">
@@ -1788,6 +1800,7 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
     <div class="prop-section collapsed" data-ctx="freetext" style="display:none">
       <div class="prop-title">Freitext</div>
       <textarea class="pi" id="ftTextInput" rows="3" placeholder="Text (Enter = neue Zeile)"></textarea>
+      <button type="button" class="isp-btn-secondary" id="ftReattach" style="display:none" title="Textblock wieder an seiner ursprünglichen Stelle im Layout ausrichten">In Textfluss einfügen</button>
       <div class="prop-row" style="margin-top:6px;">
         <span class="prop-label">Farbe</span>
         <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
@@ -1797,6 +1810,7 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
           <!-- Swisscom brand palette -->
           <div id="ftColorPalette" style="display:flex;flex-wrap:wrap;gap:3px;"></div>
           <div id="ftGradBtn" title="Swisscom Verlauf" style="width:22px;height:16px;border-radius:3px;cursor:pointer;border:2px solid transparent;background:linear-gradient(180deg,#F20505 12.89%,#0445C8 33.5%,#1FB9FF 73.77%);flex-shrink:0;transition:border-color .15s;"></div>
+          <button type="button" class="hbtn" id="ftAutoColor" aria-pressed="false" title="Textfarbe anhand des Hintergrunds wählen">Auto</button>
         </div>
       </div>
       <div class="prop-row" id="ftPhotoToneRow" style="margin-top:4px;display:none;">
@@ -1943,6 +1957,7 @@ const safeLS = {
 };
 
 let snapGuides = []; // [{axis:'x'|'y', pos:number}] — declared early to avoid TDZ in async contexts
+let autoTextBackgroundCache = null;
 const _gridOverlay = { on:false, rows:false }; // Grid overlay: temporary editor UI state (not part of S / snapshots)
 let hoverObj = null;  // Phase 5A: hovered object key for canvas hover ring
 let _nudgeUndoTimer = null; // Phase 5B.1: debounce nudge undo entries into one per nudge sequence
@@ -2133,9 +2148,7 @@ function hitBadge2(mx,my) {
   return Math.hypot(mx-S.badge2.x,my-S.badge2.y)<=S.badge2.r*1.2;
 }
 
-// ── Context-sensitive default color for NEW FreeText only ────────────────
-// Light preset/background → Swisscom navy; dark preset/background → white.
-// Existing text is never recolored when the background changes.
+// Initial fallback until the background image is available for sampling.
 function defaultFreeTextColorForBackground() {
   if (!S.bg || S.bg.type === 'image' || S.bg.type === 'brand-image') return '#ffffff';
 
@@ -2226,6 +2239,7 @@ function addFreeTextBlock() {
     id, text: 'Text', x: Math.round(DW * 0.1), y: Math.round(DH * 0.45),
     fontSize: Math.max(2, Math.round(FT_STYLES.headline.exportPx * CW / DW)), // Typography v2: role-driven design px
     color: defaultFreeTextColorForBackground(), fontWeight: FT_STYLES.headline.defaultWeight, opacity: 1,
+    _autoTextColor:true,
     lineHeightFactor: FT_STYLES.headline.lineHeightPx / FT_STYLES.headline.exportPx, // Phase 7T.3B: derived from FT_STYLES
     trackingPx: FT_STYLES.headline.trackingPx, // Typography v2: SDX design-pixel tracking
     stylePreset: 'headline',
@@ -2298,10 +2312,62 @@ function createOrganicBadgeModel(preset, options = {}) {
   };
 }
 
+function placeSmartLayoutOrganicBadge(badge, previous, preset, slot) {
+  const layout = previous?._smartLayoutPrice?.layout || S.product?._smartLayout;
+  if (slot !== 'badge' || !layout || !S.product?.img) return badge;
+
+  const texts = Object.values(S.freeTexts || {});
+  const headline = texts.find(ft => ft._smartRole === 'headline');
+  if (!headline?.text?.trim()) return badge;
+  const support = texts.find(ft => ft._smartRole === 'supportingText');
+  const meta = { layout, attached:previous?._smartLayoutPrice?.attached !== false };
+  badge._smartLayoutPrice = meta;
+  if (!meta.attached) return badge;
+
+  const plan = _slPlanInDocumentSpace(layout, S.product, {
+    headline:headline.text, support:support?.text || '', price:previous?.text1 || preset.text1 || '99.–'
+  });
+  if (!plan.badge) return badge;
+
+  const safe = Math.ceil(Math.min(CW, CH) * 0.06 + 2);
+  const gap = Math.round(Math.min(CW, CH) * 0.04);
+  const aspect = Math.max(1, badge.aspect || 1);
+  const maxRadius = Math.min((CW - 2 * safe) / (2 * aspect), (CH - 2 * safe) / 2, plan.badge.r);
+  const scale = Math.min(1, maxRadius / badge.r);
+  badge.r *= scale;
+  badge.baseR *= scale;
+
+  const candidates = [
+    {x:plan.badge.x - (aspect - 1) * badge.r, y:plan.badge.y},
+    {x:plan.badge.x + (aspect - 1) * badge.r, y:plan.badge.y},
+    {x:plan.badge.x, y:plan.badge.y},
+    {x:plan.badge.x - (aspect - 1) * badge.r, y:plan.badge.y - badge.r * 1.8 - gap},
+    {x:plan.badge.x - (aspect - 1) * badge.r, y:plan.badge.y + badge.r * 1.8 + gap},
+    {x:plan.badge.x + (aspect - 1) * badge.r, y:plan.badge.y - badge.r * 1.8 - gap},
+    {x:plan.badge.x + (aspect - 1) * badge.r, y:plan.badge.y + badge.r * 1.8 + gap}
+  ];
+  let best = null;
+  for (const candidate of candidates) {
+    const x = _slClamp(candidate.x, safe + aspect * badge.r, CW - safe - aspect * badge.r);
+    const y = _slClamp(candidate.y, safe + badge.r, CH - safe - badge.r);
+    const bounds = {x:x - aspect * badge.r, y:y - badge.r, w:2 * aspect * badge.r, h:2 * badge.r};
+    const textOverlap = (plan.smartLayoutTextRects || []).reduce((sum, text) =>
+      sum + _slOverlapArea(_slInflate(bounds, gap * 0.5), text), 0);
+    const productOverlap = _slOverlapArea(bounds, plan.product);
+    const distance = Math.hypot(x - plan.badge.x, y - plan.badge.y);
+    const score = textOverlap * 10000 + productOverlap + distance * 0.01;
+    if (!best || score < best.score) best = {x, y, score, textOverlap};
+    if (textOverlap === 0) break;
+  }
+  if (best) { badge.x = best.x; badge.y = best.y; }
+  return badge;
+}
+
 function applyOrganicRibbonPreset(preset, options = {}) {
   const slot = options.slot || targetSlot();
   const prev = getBadgeBySlot(slot);
-  setBadgeBySlot(slot, createOrganicBadgeModel(preset, {...options, prev}));
+  const badge = createOrganicBadgeModel(preset, {...options, prev});
+  setBadgeBySlot(slot, placeSmartLayoutOrganicBadge(badge, prev, preset, slot));
   S.selected = slot;
   bringToFront(slot);
   syncBadgeProps();
@@ -2352,10 +2418,11 @@ setTimeout(() => {
     canvas.width = isPrice ? 100 : 160;
     canvas.height = 100;
     const ctx = canvas.getContext('2d');
+    const previewPriceColor = CORP_COLORS.find(c => c.id === 'cc-blue') || CORP_COLORS[2];
     const badge = isPrice
       ? {
           kind:'circle', priceMode:true, priceKind:preset.priceKind, x:50, y:50, r:40, baseR:40,
-          fill:JSON.parse(JSON.stringify(CORP_COLORS.find(c => c.id === (preset.priceKind === 'top' ? 'cc-red' : 'cc-blue'))?.fill || CORP_COLORS[0].fill)),
+          fill:JSON.parse(JSON.stringify(previewPriceColor.fill)),
           fg:'#ffffff', text1:preset.priceKind === 'top' ? '99.–' : '99.–', streichpreis:preset.priceKind === 'top' ? '149.–' : ''
         }
       : createOrganicBadgeModel(preset, {
@@ -4298,16 +4365,10 @@ function deleteBg(idx) {
   function syncPropPanel() {
     const isFt = S.selected && S.selected.startsWith('ft_');
     const isXbadge = S.selected && S.selected.startsWith('xbadge_');
-    const ctxs = isFt ? ['freetext','always'] : isXbadge ? ['badge','always'] : (CTX_MAP[S.selected] || ['product', 'global', 'always']);
+    const ctxs = isFt ? ['freetext','always'] : isXbadge ? ['badge','always'] : (CTX_MAP[S.selected] || ['always']);
     document.querySelectorAll('.prop-section[data-ctx]').forEach(sec => {
       sec.style.display = ctxs.includes(sec.dataset.ctx) ? '' : 'none';
     });
-    // When nothing selected: auto-expand the Bild section so upload is visible
-    if (!S.selected) {
-      document.querySelectorAll('.prop-section[data-ctx="product"]').forEach((sec,i) => {
-        if (i===0) sec.classList.remove('collapsed');
-      });
-    }
     // When badge selected: auto-expand Brand & Effekte
     if (S.selected === 'badge' || S.selected === 'badge2' || S.selected === 'aiLabel' || isXbadge) {
       document.querySelectorAll('.prop-section[data-ctx="badge"]').forEach(sec => {
@@ -4315,8 +4376,7 @@ function deleteBg(idx) {
         if (title && title.textContent.includes('Brand')) sec.classList.remove('collapsed');
       });
     }
-    const card = document.getElementById('noSelectionCard');
-    if (card) card.style.display = 'none';
+    if (S.selected === 'badge' || S.selected === 'badge2' || isXbadge) syncBadgeProps();
     // Sync freetext panel if ft_* selected
     if (isFt) { try { syncFtProps(); } catch(e){} }
     // Sync frame panel
@@ -4346,7 +4406,20 @@ function deleteBg(idx) {
         stripe: ['Swisscom Stripe', 'Designelement'],
       };
       let name, type, iconSvg;
-      if (sel.startsWith('ft_')) {
+      const selectedBadge = sel === 'badge' || sel === 'badge2' || sel.startsWith('xbadge_')
+        ? getBadgeBySlot(sel) : null;
+      if (selectedBadge?.priceMode) {
+        const preset = RIBBON_PRICE_PRESETS.find(item => item.priceKind === selectedBadge.priceKind);
+        name = 'Preis-Badge · ' + (preset?.label || 'Preis');
+        type = 'Ribbon';
+        iconSvg = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6.5" cy="6.5" r="5"/></svg>';
+      } else if (selectedBadge) {
+        const preset = RIBBON_ORGANIC_PRESETS.find(item => item.id === selectedBadge.ribbonPresetId);
+        const shapeNames = {circle:'Kreis', pill:'Pill', button:'Button', organic:'Organic', sticker:'Sticker', svgshape:'SVG-Form', image:'Bild'};
+        name = 'Ribbon · ' + (preset?.label || shapeNames[selectedBadge.kind] || 'Badge');
+        type = 'Badge';
+        iconSvg = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6.5" cy="6.5" r="5"/></svg>';
+      } else if (sel.startsWith('ft_')) {
         const ft = S.freeTexts && S.freeTexts[sel];
         name = ft ? (ft.text||'Textblock').split('\n')[0].substring(0,22) || 'Textblock' : 'Textblock';
         type = 'Freitext';
@@ -4378,7 +4451,11 @@ function deleteBg(idx) {
     let _sel = S.selected;
     Object.defineProperty(S, 'selected', {
       get() { return _sel; },
-      set(v) { _sel = v; syncPropPanel(); },
+      set(v) {
+        if (v !== _sel) document.querySelector('.props').scrollTop = 0;
+        _sel = v;
+        syncPropPanel();
+      },
       configurable: true,
     });
   } catch(e) { /* fallback: polling below */ }
@@ -4590,6 +4667,8 @@ function syncFtProps() {
   if (!id || !id.startsWith('ft_') || !S.freeTexts) return;
   const ft = S.freeTexts[id];
   if (!ft) return;
+  document.getElementById('ftReattach').style.display =
+    ft._layoutManaged === true && ft._layoutAttached === false && ft._layoutStyle === S.layoutStyle ? 'flex' : 'none';
   const inp = document.getElementById('ftTextInput');
   const swatch = document.getElementById('ftColorSwatch');
   const picker = document.getElementById('ftColorPicker');
@@ -4633,6 +4712,11 @@ function syncFtProps() {
   const photoScrimStrengthVal = document.getElementById('ftPhotoScrimStrengthVal');
   const photoScrimReachVal = document.getElementById('ftPhotoScrimReachVal');
   const isFullBleedStoryText = ft._layoutStyle === 'fullbleedstory' || S.layoutStyle === 'fullbleedstory';
+  const autoColor = document.getElementById('ftAutoColor');
+  if (autoColor) {
+    autoColor.style.display = isFullBleedStoryText ? 'none' : '';
+    autoColor.setAttribute('aria-pressed', String(isAutoTextColor(ft)));
+  }
   if (photoToneRow) photoToneRow.style.display = isFullBleedStoryText ? 'flex' : 'none';
   if (photoToneSel && isFullBleedStoryText) photoToneSel.value = ft.photoColorMode || 'auto';
   if (photoScrimPanel) photoScrimPanel.style.display = isFullBleedStoryText ? 'block' : 'none';
@@ -4734,11 +4818,14 @@ function applyFtCanvasTracking(ctx, ft, designToCanvasScale) {
       d.style.cssText = `width:16px;height:16px;border-radius:3px;background:${c};cursor:pointer;border:1px solid rgba(255,255,255,0.15);flex-shrink:0;`;
       d.addEventListener('click', () => {
         const ft=currentFt(); if(!ft) return;
+        pushUndo();
+        ft._autoTextColor = false;
         ft.color = c; ft.fgGradient = false; ft.gradientRange = null;
         if (ft._layoutStyle === 'fullbleedstory') ft.photoColorMode = c.toLowerCase() === '#ffffff' ? 'white' : (c.toLowerCase() === '#040d33' ? 'navy' : 'custom');
         if(picker) picker.value = c;
         if(swatch) swatch.style.background = c;
         if(gradBtn) gradBtn.style.borderColor = 'transparent';
+        syncFtProps();
         render();
       });
       pal.appendChild(d);
@@ -4748,6 +4835,7 @@ function applyFtCanvasTracking(ctx, ft, designToCanvasScale) {
   if (gradBtn) gradBtn.addEventListener('click', () => {
     const ft=currentFt(); if(!ft) return;
     pushUndo();
+    ft._autoTextColor = false;
     const sel = _ftEditorSel;
     const validSel = sel && sel.ftId === ft.id && sel.end > sel.start;
     // The inline editor opens with Select All. Treat a full-text selection as the
@@ -4776,6 +4864,7 @@ function applyFtCanvasTracking(ctx, ft, designToCanvasScale) {
     const gpSel = document.getElementById('ftGradientPreset');
     if (gpRow) gpRow.style.display = ft.fgGradient ? 'flex' : 'none';
     if (gpSel) gpSel.value = ft.gradientPreset || 'brand';
+    document.getElementById('ftAutoColor').setAttribute('aria-pressed', 'false');
     render();
   });
 
@@ -4783,6 +4872,7 @@ function applyFtCanvasTracking(ctx, ft, designToCanvasScale) {
   if (gradPresetSel) gradPresetSel.addEventListener('change', () => {
     const ft = currentFt(); if (!ft) return;
     pushUndo();
+    ft._autoTextColor = false;
     ft.gradientPreset = gradPresetSel.value || 'brand';
     if (!ft.fgGradient) {
       ft.fgGradient = true;
@@ -4791,6 +4881,7 @@ function applyFtCanvasTracking(ctx, ft, designToCanvasScale) {
       const gpRow = document.getElementById('ftGradientPresetRow');
       if (gpRow) gpRow.style.display = 'flex';
     }
+    document.getElementById('ftAutoColor').setAttribute('aria-pressed', 'false');
     render();
   });
 
@@ -4899,7 +4990,26 @@ function applyFtCanvasTracking(ctx, ft, designToCanvasScale) {
   if (inp) inp.addEventListener('select', _cacheInpSelection);
   if (inp) inp.addEventListener('mouseup', _cacheInpSelection);
   if (inp) inp.addEventListener('keyup', _cacheInpSelection);
-  if (picker) picker.addEventListener('input', () => { const ft=currentFt(); if(ft){pushUndo(); ft.color=picker.value; ft.fgGradient=false; ft.gradientRange=null; if(ft._layoutStyle==='fullbleedstory') ft.photoColorMode='custom'; if(swatch)swatch.style.background=picker.value; if(gradBtn)gradBtn.style.borderColor='transparent'; syncFtProps(); render();} });
+  if (picker) picker.addEventListener('input', () => { const ft=currentFt(); if(ft){pushUndo(); ft._autoTextColor=false; ft.color=picker.value; ft.fgGradient=false; ft.gradientRange=null; if(ft._layoutStyle==='fullbleedstory') ft.photoColorMode='custom'; if(swatch)swatch.style.background=picker.value; if(gradBtn)gradBtn.style.borderColor='transparent'; syncFtProps(); render();} });
+  document.getElementById('ftReattach').addEventListener('click', () => {
+    const ft = currentFt();
+    if (!ft || ft._layoutManaged !== true || ft._layoutAttached !== false || ft._layoutStyle !== S.layoutStyle || !LAYOUT_MODELS[ft._layoutStyle]) return;
+    pushUndo();
+    ft._layoutAttached = true;
+    delete ft._manualLayoutAnchor;
+    _reflowLayoutForFt(ft);
+    syncFtProps();
+    render();
+  });
+  document.getElementById('ftAutoColor').addEventListener('click', () => {
+    const ft = currentFt(); if (!ft) return;
+    pushUndo();
+    ft._autoTextColor = true;
+    ft.fgGradient = false;
+    ft.gradientRange = null;
+    syncFtProps();
+    render();
+  });
   if (swatch) swatch.addEventListener('click', () => picker && picker.click());
   if (slider) slider.addEventListener('input', () => { const ft=currentFt(); if(ft){pushUndo(); ft.fontSize=Math.max(2,Math.round(parseInt(slider.value)*CW/DW)); ft._roleSize=false; if(sizeVal)sizeVal.textContent=slider.value+'px'; _reflowLayoutForFt(ft); render();} }); // Phase 7B.10A
   if (ftStyleSel) ftStyleSel.addEventListener('change', () => {
@@ -4985,10 +5095,19 @@ function syncBadgeProps() {
   const priceRow = document.getElementById('priceRow');
   const txt12Row = document.getElementById('txt12Row');
   const priceInput = document.getElementById('priceInput');
+  const textTitle = document.getElementById('badgeTextTitle');
+  if (textTitle) {
+    textTitle.style.display = b.priceMode ? 'none' : '';
+    if (b.priceMode) textTitle.closest('.prop-section').classList.remove('collapsed');
+  }
+  const ribbonFormatting = document.getElementById('ribbonFormatting');
+  if (ribbonFormatting) ribbonFormatting.style.display = b.priceMode ? 'none' : '';
   if (b.priceMode) {
     if (priceRow) priceRow.style.display = '';
     if (txt12Row) txt12Row.style.display = 'none';
     if (priceInput) priceInput.value = b.text1 || '';
+    const priceKindInput = document.getElementById('priceKindInput');
+    if (priceKindInput) priceKindInput.value = b.priceKind || 'top';
     const isTop = b.priceKind === 'top';
     const mtHint   = document.getElementById('mtHint');
     const streichRow = document.getElementById('streichRow');
@@ -4996,8 +5115,22 @@ function syncBadgeProps() {
     if (streichRow) streichRow.style.display = isTop ? '' : 'none';
     const spInput = document.getElementById('streichpreisInput');
     if (spInput) spInput.value = b.streichpreis || '';
+    const smartPriceMeta = b._smartLayoutPrice;
+    const smartPriceHint = document.getElementById('smartPriceLayoutHint');
+    const smartPriceReflow = document.getElementById('smartPriceReflowBtn');
+    if (smartPriceHint) {
+      smartPriceHint.style.display = smartPriceMeta ? '' : 'none';
+      smartPriceHint.textContent = !smartPriceMeta ? '' : smartPriceMeta.attached
+        ? 'Mit Smart Layout verbunden. Preisänderungen werden automatisch in die Badge-Fläche eingepasst.'
+        : 'Manuell angepasst. Smart Layout verändert die Position nicht automatisch.';
+    }
+    if (smartPriceReflow) smartPriceReflow.style.display = smartPriceMeta && !smartPriceMeta.attached ? '' : 'none';
   } else {
     if (priceRow) priceRow.style.display = 'none';
+    const smartPriceHint = document.getElementById('smartPriceLayoutHint');
+    const smartPriceReflow = document.getElementById('smartPriceReflowBtn');
+    if (smartPriceHint) smartPriceHint.style.display = 'none';
+    if (smartPriceReflow) smartPriceReflow.style.display = 'none';
     if (txt12Row) txt12Row.style.display = '';
     const t1 = document.getElementById('txt1');
     const t2 = document.getElementById('txt2');
@@ -7163,6 +7296,12 @@ canvas.addEventListener('mousemove',e=>{
     }
     snapGuides = _snapped.guides; render(); return;
   }
+  if (S.dragStart && ((S.resizing && S.dragStart.ftId) || (S.dragging && S.selected?.startsWith('ft_')))) {
+    const rect = canvas.getBoundingClientRect();
+    const dx = (dox - S.dragStart.x) * rect.width / DW;
+    const dy = (doy - S.dragStart.y) * rect.height / DH;
+    if (Math.hypot(dx, dy) < 3) return;
+  }
   if (cropDragging&&S.dragStart&&S.product) {
     const p=S.product, ds=S.dragStart;
     const dx=x-ds.x, dy=y-ds.y;
@@ -7180,6 +7319,7 @@ canvas.addEventListener('mousemove',e=>{
   }
   if (S.resizing&&S.dragStart) {
     const dx=x-S.dragStart.x, dy=y-S.dragStart.y, c=S.resizeCorner;
+    if (S.selected === 'badge' && Math.hypot(dx, dy) > 3) _slDetachPriceBadge();
     if ((c === 'ft-right' || c === 'ft-bottom-right') && S.dragStart.ftId && S.freeTexts?.[S.dragStart.ftId]) {
       const ft = S.freeTexts[S.dragStart.ftId];
       // Phase 7X.3B1: delta in DW/DH document space (dragStart.x/y stored in DW space)
@@ -7194,6 +7334,7 @@ canvas.addEventListener('mousemove',e=>{
         ft.fontSize = Math.max(8, Math.round(S.dragStart.origSize * (ft.maxWidth / baseline)));
         ft._roleSize = false;
         if (ft._layoutManaged) ft._layoutAttached = false;
+        if (ft._smartLayoutText) ft._smartLayoutText.attached = false;
         syncFtProps();
       }
       render(); return;
@@ -7344,6 +7485,7 @@ canvas.addEventListener('mousemove',e=>{
   }
   if (S.dragging&&S.dragStart) {
     const dx=x-S.dragStart.x, dy=y-S.dragStart.y;
+    if (S.selected === 'badge' && Math.hypot(dx, dy) > 3) _slDetachPriceBadge();
     if (S.selected==='product'){S.product.x=S.dragStart.px+dx;S.product.y=S.dragStart.py+dy;}
     if (S.selected==='product2'&&S.product2){S.product2.x=S.dragStart.px+dx;S.product2.y=S.dragStart.py+dy;}
     if (S.selected==='stripe') {
@@ -7384,12 +7526,14 @@ canvas.addEventListener('mousemove',e=>{
         // resize: set maxWidth based on drag distance in document space
         const ft = S.freeTexts[S.dragStart.ftId];
         if (ft && ft._layoutManaged) ft._layoutAttached = false; // Phase 8L.2: manual resize detaches from reflow
+        if (ft?._smartLayoutText) ft._smartLayoutText.attached = false;
         const baseW = S.dragStart.origMaxW || ft.maxWidth || 50; // origMaxW always set at mousedown after F3-Fix
         const newW = Math.max(50, baseW + dxDoc);
         ft.maxWidth = Math.round(newW);
       } else {
         const ft = S.freeTexts[S.selected];
         if (ft && ft._layoutManaged) ft._layoutAttached = false; // Phase 8L.2: manual drag detaches from semantic anchor
+        if (ft?._smartLayoutText) ft._smartLayoutText.attached = false;
         // Phase 7X.3B2A (glyph fix): snap by actual rendered glyph bounds, not maxWidth container.
         // glyphOffset is the alignment-dependent distance from container left to glyph left (DW units).
         // This ensures left/center/right-aligned text all visually center/edge-snap correctly.
@@ -7465,6 +7609,7 @@ const stopDrag=()=>{
     const _ft = S.freeTexts?.[S.selected];
     if (_ft && _ft._layoutManaged === true && _ft._layoutAttached === false && typeof _captureManualLayoutAnchor === 'function') {
       _captureManualLayoutAnchor(_ft);
+      syncFtProps();
     }
   }
   S.dragging=S.resizing=false;S.resizeCorner=S.dragStart=null;cropDragging=null;multiDragStartPos=null;multiDragGroupStart=null;canvas.style.cursor='default';snapGuides=[];hoverObj=null;render();
@@ -7746,6 +7891,7 @@ function openFtInlineEditor(ftId) {
     // Reflow semantic layout live while typing: when Headline wraps to another line,
     // the following attached text blocks move down immediately instead of waiting for blur.
     _reflowLayoutForFt(ft);
+    _slReflowInlineText(ft);
     _cacheFtSelection();
     const ls2 = ft.text.split('\n');
     // A layout-managed text box with maxWidth must keep that width while typing.
@@ -7763,6 +7909,10 @@ function openFtInlineEditor(ftId) {
     // sync side panel
     const panelInp = document.getElementById('ftTextInput');
     if (panelInp) panelInp.value = ft.text;
+    ed.style.left = (r.left + ft.x * scaleX) + 'px';
+    ed.style.top = (r.top + ft.y * scaleY) + 'px';
+    render();
+    ed.style.color = ft.color || '#040D33';
   };
   ed.onblur = () => {
     // Do NOT clear _ftEditorSel here: blur fires before inspector button click.
@@ -7770,6 +7920,7 @@ function openFtInlineEditor(ftId) {
     ed.style.display='none';
     ed.oninput=null; ed.onblur=null; ed.onselect=null; ed.onkeyup=null; ed.onmouseup=null; ed.onpointerup=null;
     _reflowLayoutForFt(ft);
+    _slReflowInlineText(ft);
     render();
   };
   ed.onkeydown = ev => {
@@ -8063,6 +8214,7 @@ document.getElementById('shapeSize').addEventListener('input',e=>{
   const s=+e.target.value/100;
   document.getElementById('shapeSizeVal').textContent=e.target.value+'%';
   ab.r=ab.baseR*s;
+  _slDetachPriceBadge(ab);
   if (S.selected==='aiLabel' && S.aiLabel?.aiCorner) snapAiLabelToCorner(null, null);
   render();
 });
@@ -8115,6 +8267,14 @@ document.getElementById('priceInput').addEventListener('blur', e => {
     render();
   }
 });
+document.getElementById('priceKindInput').addEventListener('change', e => {
+  const ab = targetBadge();
+  if (!ab?.priceMode) return;
+  ab.priceKind = e.target.value;
+  S._panelCtx = null;
+  syncBadgeProps();
+  render();
+});
 document.getElementById('streichpreisInput').addEventListener('input', e => {
   const ab = targetBadge();
   if (!ab?.priceMode) return;
@@ -8150,20 +8310,27 @@ function makePriceBadge(kind) {
     return;
   }
   const prev = prevAny?.priceMode ? prevAny : null;
-  const cc = CORP_COLORS.find(c => c.id === (prev||prevAny)?.colorId)
-          || (kind==='top' ? CORP_COLORS.find(c=>c.id==='cc-red') : CORP_COLORS.find(c=>c.id==='cc-blue'))
+  const prevColor = CORP_COLORS.find(c => c.id === prevAny?.colorId);
+  const cc = prevColor
+          || (kind==='top' && !prevAny ? CORP_COLORS.find(c=>c.id==='cc-red') : CORP_COLORS.find(c=>c.id==='cc-blue'))
           || CORP_COLORS[2];
   const baseR = (prev||prevAny)?.baseR || Math.round(Math.min(CW,CH) * .18);
   const position = defaultRibbonTopRight(baseR);
+  const smartPriceMeta = prevAny?._smartLayoutPrice;
+  const priceValue = String(prevAny?.text1 || document.getElementById('priceInput')?.value || '99.–');
+  const oldPriceValue = String(prevAny?.streichpreis || document.getElementById('streichpreisInput')?.value || '');
+  const badgeFill = prevAny?.fill || cc.fill;
+  const badgeFg = prevAny?.fg || cc.fg;
   setBadgeBySlot(slot, {
     kind: 'circle', priceMode: true, priceKind: kind,
-    colorId: cc.id, fill: JSON.parse(JSON.stringify(cc.fill)), fg: cc.fg,
+    colorId: prevAny?.colorId || cc.id, fill: JSON.parse(JSON.stringify(badgeFill)), fg: badgeFg,
     fgGradient: false, fgGradientFlip: false,
     x: (prev||prevAny)?.x ?? position.x,
     y: (prev||prevAny)?.y ?? position.y,
-    r: baseR, baseR: baseR,
-    text1: document.getElementById('priceInput')?.value || '99.–',
-    streichpreis: kind==='top' ? (document.getElementById('streichpreisInput')?.value || '') : '',
+    r: prevAny?.r ?? baseR, baseR: baseR,
+    ...(smartPriceMeta ? { _smartLayoutPrice:{ ...smartPriceMeta } } : {}),
+    text1: priceValue,
+    streichpreis: kind==='top' ? oldPriceValue : '',
     text2: '',
   });
   S.selected = slot;
@@ -9871,7 +10038,10 @@ function updateCtxToolbar() {
   tb.classList.add('visible');
 
   // Position toolbar relative to selection bounds ──────────────
-  const bounds = hasMulti ? getMultiSelBounds() : getObjBounds(S.selected);
+  const docBounds = !hasMulti ? getObjBoundsDoc(S.selected) : null;
+  const bounds = hasMulti ? getMultiSelBounds() : docBounds
+    ? {x:docBounds.x * CW / DW, y:docBounds.y * CH / DH, w:docBounds.w * CW / DW, h:docBounds.h * CH / DH}
+    : getObjBounds(S.selected);
   if (!bounds) { tb.classList.remove('visible'); return; }
 
   const scr = canvasBoundsToScreen(bounds);
@@ -9880,16 +10050,18 @@ function updateCtxToolbar() {
   const tbW = tb.offsetWidth  || 140;
   const tbH = tb.offsetHeight || 32;
 
-  const selCX = (scr.left + scr.right) / 2;
-  let tbL = Math.round(selCX - tbW / 2);
-  let tbT = Math.round(scr.top - TOOLBAR_GAP - tbH);
-
-  // Flip below if clipped by top of viewport (leave 64px for format bar)
-  if (tbT < 64) tbT = Math.round(scr.bottom + TOOLBAR_GAP);
-
-  // Clamp horizontally within viewport
-  tbL = Math.max(8, Math.min(window.innerWidth  - tbW - 8, tbL));
-  tbT = Math.max(64, Math.min(window.innerHeight - tbH - 8, tbT));
+  const area = document.querySelector('.canvas-area').getBoundingClientRect();
+  const left = Math.max(0, area.left) + 8;
+  const right = Math.min(window.innerWidth, area.right) - 8;
+  const top = Math.max(0, area.top) + 8;
+  const bottom = Math.min(window.innerHeight, area.bottom) - 8;
+  const above = scr.top - TOOLBAR_GAP - tbH;
+  const below = scr.bottom + TOOLBAR_GAP;
+  const preferBelow = above < top && (below + tbH <= bottom || bottom - scr.bottom > scr.top - top);
+  let tbL = Math.round((scr.left + scr.right - tbW) / 2);
+  let tbT = Math.round(preferBelow ? below : above);
+  tbL = Math.max(left, Math.min(right - tbW, tbL));
+  tbT = Math.max(top, Math.min(bottom - tbH, tbT));
 
   tb.style.left = tbL + 'px';
   tb.style.top  = tbT + 'px';
@@ -9926,9 +10098,18 @@ window.addEventListener('resize', () => {
   if (syncPreviewGeometry()) { setupCanvas(); render(); }
 });
 const _ctxScrollTarget = document.querySelector('.canvas-area');
-if (_ctxScrollTarget) _ctxScrollTarget.addEventListener('scroll', () => {
-  if (document.getElementById('ctxToolbar')?.classList.contains('visible')) updateCtxToolbar();
-});
+if (_ctxScrollTarget) {
+  _ctxScrollTarget.addEventListener('scroll', () => {
+    if (document.getElementById('ctxToolbar')?.classList.contains('visible')) updateCtxToolbar();
+  });
+  let areaWidth = 0, areaHeight = 0;
+  new ResizeObserver(entries => {
+    const {width, height} = entries[0].contentRect;
+    if (width === areaWidth && height === areaHeight) return;
+    areaWidth = width; areaHeight = height;
+    if (syncPreviewGeometry()) { setupCanvas(); render(); }
+  }).observe(_ctxScrollTarget);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -10137,7 +10318,78 @@ function syncLabelControls() {
   }
 }
 
+function isAutoTextColor(ft) {
+  return ft._autoTextColor === true && !ft.fgGradient && ft._layoutStyle !== 'fullbleedstory';
+}
+
+function refreshAutoTextColors() {
+  const texts = Object.values(S.freeTexts || {}).filter(isAutoTextColor);
+  if (!texts.length || !(CW > 0 && CH > 0 && DW > 0 && DH > 0)) return;
+  const image = S.bg && (S.bg.type === 'image' || S.bg.type === 'brand-image') ? imgCache[S.bg.id] : null;
+  if (S.bg && (S.bg.type === 'image' || S.bg.type === 'brand-image') && !image) return;
+  const signature = JSON.stringify([CW, CH, S.bgFlipped, S.bg?.layers, S.bg?.cropPosition,
+    S.bg?.cropPositionX, S.bg?.cropPositionY, S.bgSplit, S.bgStripe]);
+  try {
+    let sample = autoTextBackgroundCache;
+    if (!sample?.canvas || sample.bg !== S.bg || sample.image !== image || sample.signature !== signature) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(160 * CW / Math.max(CW, CH)));
+      canvas.height = Math.max(1, Math.round(160 * CH / Math.max(CW, CH)));
+      const ctx = canvas.getContext('2d', {willReadFrequently:true});
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawBg(ctx, canvas.width, canvas.height, true);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const luminance = new Float32Array(canvas.width * canvas.height);
+      for (let i = 0; i < luminance.length; i++) {
+        luminance[i] = _photoLum(pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2]);
+      }
+      sample = autoTextBackgroundCache = {bg:S.bg, image, signature, canvas, ctx, luminance};
+    }
+    const {canvas, ctx, luminance} = sample;
+    const navyLum = _photoLum(4, 13, 51);
+    const changes = [];
+    for (const ft of texts) {
+      const b = getFtBounds(ft, ctx, 1, 1, CW / DW, CH / DH);
+      const x0 = Math.max(0, Math.floor(b.glyphX / CW * canvas.width));
+      const y0 = Math.max(0, Math.floor(b.y / CH * canvas.height));
+      const x1 = Math.min(canvas.width, Math.ceil((b.glyphX + b.w) / CW * canvas.width));
+      const y1 = Math.min(canvas.height, Math.ceil((b.y + b.h) / CH * canvas.height));
+      if (x1 <= x0 || y1 <= y0) continue;
+      let whiteFails = 0, navyFails = 0, whiteTotal = 0, navyTotal = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+        const lum = luminance[y * canvas.width + x];
+        const white = _photoContrast(1, lum), navy = _photoContrast(navyLum, lum);
+        whiteFails += white < 4.5;
+        navyFails += navy < 4.5;
+        whiteTotal += white;
+        navyTotal += navy;
+      }
+      const color = whiteFails < navyFails || (whiteFails === navyFails && whiteTotal > navyTotal)
+        ? '#ffffff' : '#040D33';
+      if (ft.color !== color) changes.push({ft, color});
+    }
+    if (!changes.length) return;
+    const meta = S.product?._heroSnapshot;
+    const heroUnchanged = meta && S.product?._smartLayout === 'hero' && !S.layoutStyle && _slHeroIsUnchanged();
+    for (const {ft, color} of changes) ft.color = color;
+    if (heroUnchanged) _slRecordHeroBaseline(meta);
+    const selected = changes.find(change => change.ft.id === S.selected);
+    if (selected) {
+      document.getElementById('ftColorPicker').value = selected.color;
+      document.getElementById('ftColorSwatch').style.background = selected.color;
+    }
+  } catch (error) {
+    if (!autoTextBackgroundCache?.errorReported) {
+      console.error('[Composer] Automatische Textfarbe konnte nicht berechnet werden:', error);
+      _slStatus('Automatische Textfarbe konnte nicht berechnet werden. Bitte Textfarbe prüfen.', 'warn');
+      autoTextBackgroundCache = {errorReported:true, bg:S.bg, image, signature};
+    }
+  }
+}
+
 function render(forExport=false,ec=null,EW=0,EH=0) {
+  if (!forExport) refreshAutoTextColors();
   // Sync context panel (memoized, guarded)
   try { if (typeof syncPropPanel==='function' && S._panelCtx!==S.selected){S._panelCtx=S.selected;syncPropPanel();} } catch(e){}
   const c=ec||ctx, W=ec?EW:CW, H=ec?EH:CH;
@@ -10905,6 +11157,12 @@ function makeTextFill(c, b, cx, cy, r, halfSpanX) {
   return b.fg || '#ffffff';
 }
 
+function ribbonLightFontSpec() {
+  const font = fontLib.find(item => /light|thin|300/i.test(item.name) && !/italic/i.test(item.name));
+  // A single-face Bold family cannot become lighter by requesting weight 300.
+  return {weight:400, family:font ? `"${font.name}",${FALLBACK_FONT}` : FALLBACK_FONT};
+}
+
 function drawPriceMode(c, b, cx, cy, r) {
   // Normalize short hyphen to en dash for display
   const price   = (b.text1        || '').trim().replace(/([.,])-$/, '$1–');
@@ -10939,9 +11197,9 @@ function drawPriceMode(c, b, cx, cy, r) {
     c.fillText(price, cx, priceY);
 
     // Streichpreis — Light variant if available
-    const lightFont  = fontLib.find(f => /light|thin|300/i.test(f.name))?.name || null;
-    const stFontName = lightFont || S.fontName;
-    const stWeight   = lightFont ? '400' : '300';
+    const light = ribbonLightFontSpec();
+    const stFontName = light.family;
+    const stWeight   = light.weight;
     let fsSt = Math.round(r * 0.46);
     c.font = `${stWeight} ${fsSt}px ${stFontName}`;
     let spw = c.measureText(streich).width;
@@ -11003,7 +11261,8 @@ function drawPriceMode(c, b, cx, cy, r) {
     const abLabel  = b.lang==='fr' ? 'dès' : b.lang==='it' ? 'da' : 'ab';
     const mtLabel2 = b.lang==='fr' ? 'par mois' : b.lang==='it' ? 'al mese' : 'pro Monat';
     c.textAlign = 'center';
-    c.font = `600 ${fsLabel}px ${S.fontName}`;
+    const light = ribbonLightFontSpec();
+    c.font = `${light.weight} ${fsLabel}px ${light.family}`;
     c.fillStyle = makeTextFill(c, b, cx, abY, r, r * 0.3);
     c.fillText(abLabel, cx, abY);
 
@@ -11013,7 +11272,7 @@ function drawPriceMode(c, b, cx, cy, r) {
     c.fillText(price, cx, priceY);
 
     // "pro Monat" / "par mois" / "al mese"
-    c.font = `600 ${fsLabel}px ${S.fontName}`;
+    c.font = `${light.weight} ${fsLabel}px ${light.family}`;
     c.fillStyle = makeTextFill(c, b, cx, mtY, r, r * 0.5);
     c.fillText(mtLabel2, cx, mtY);
 
@@ -11022,7 +11281,9 @@ function drawPriceMode(c, b, cx, cy, r) {
     c.textAlign = 'left';
     const mtLabel = b.lang==='fr' ? '/mois' : b.lang==='it' ? '/mese' : '/Mt';
     const mtIsLong = mtLabel !== '/Mt';
-    const mtWeight = mtIsLong ? 300 : 700;
+    const light = ribbonLightFontSpec();
+    const mtWeight = light.weight;
+    const mtFontName = light.family;
     let mtFs = fsMain * 0.30 * (mtIsLong ? 0.86 : 1);
     const gap = r * 0.04;
     const separator = price.search(/[.,]/);
@@ -11039,7 +11300,7 @@ function drawPriceMode(c, b, cx, cy, r) {
       const suffix = c.measureText(price.slice(suffixStart));
       const suffixX = startX + prefix.width;
       const suffixCenter = suffixX + (suffix.actualBoundingBoxRight - suffix.actualBoundingBoxLeft) / 2;
-      c.font = `${mtWeight} ${mtFs}px ${S.fontName}`;
+      c.font = `${mtWeight} ${mtFs}px ${mtFontName}`;
       const sm = c.measureText(mtLabel);
       subWidth = sm.width;
       subX = suffixCenter + (sm.actualBoundingBoxLeft - sm.actualBoundingBoxRight) / 2;
@@ -11072,7 +11333,7 @@ function drawPriceMode(c, b, cx, cy, r) {
     c.font = `800 ${fsMain}px ${S.fontName}`;
     c.fillStyle = makeTextFill(c, b, cx, cy + priceY, r, pw / 2);
     c.fillText(price, cx + startX, cy + priceY);
-    c.font = `${mtWeight} ${mtFs}px ${S.fontName}`;
+    c.font = `${mtWeight} ${mtFs}px ${mtFontName}`;
     c.fillStyle = makeTextFill(c, b, cx, cy + subY, r, subWidth / 2);
     c.fillText(mtLabel, cx + subX, cy + subY);
   }
@@ -11190,6 +11451,7 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
   const gap = r * 0.08;
   const offset = hasIcon ? (iconH / 2 + gap / 2) : 0;
   const maxW = r * 1.65;
+  const light = ribbonLightFontSpec();
   c.save();
   c.textAlign='center'; c.textBaseline='middle';
 
@@ -11216,7 +11478,7 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
   // Auto-shrink fs2 if t2 too wide (but not larger than fs1)
   if (t2) {
     fs2=Math.min(fs2, Math.round(fs1*0.75));
-    c.font=`600 ${fs2}px ${S.fontName}`;
+    c.font=`${light.weight} ${fs2}px ${light.family}`;
     const w=c.measureText(t2).width;
     if (w>maxW) fs2=Math.max(8, Math.round(fs2*maxW/w));
   }
@@ -11229,7 +11491,7 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
       c.font=`800 ${fs1}px ${S.fontName}`;
       lines1.forEach(ln => { maxHalf = Math.max(maxHalf, c.measureText(ln).width / 2); });
     }
-    if (t2) { c.font=`600 ${fs2}px ${S.fontName}`; maxHalf = Math.max(maxHalf, c.measureText(t2).width / 2); }
+    if (t2) { c.font=`${light.weight} ${fs2}px ${light.family}`; maxHalf = Math.max(maxHalf, c.measureText(t2).width / 2); }
     if (maxHalf > 0) halfSpanX = maxHalf;
   }
 
@@ -11247,7 +11509,7 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
       const _idx=(t1||'').indexOf(ln,_off); _off=(_idx>=0?_idx:_off)+ln.length;
       drawRibbonStyledLine(c,b,ln,Math.max(0,_idx),cx,blockTop + i * lh1 + lh1 / 2,fs1,c.fillStyle);
     });
-    c.font=`600 ${fs2}px ${S.fontName}`;
+    c.font=`${light.weight} ${fs2}px ${light.family}`;
     c.fillStyle=makeTextFill(c,b,cx,cy,r,halfSpanX);
     c.fillText(t2, cx, blockTop + totalT1H + fs2 * 0.38);
   } else if (hasT1) {
@@ -11262,7 +11524,7 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
     });
   } else {
     // Only t2 (single line)
-    c.font=`600 ${fs2}px ${S.fontName}`;
+    c.font=`${light.weight} ${fs2}px ${light.family}`;
     c.fillStyle=makeTextFill(c,b,cx,cy,r,halfSpanX);
     c.fillText(t2, cx, cy + offset);
   }
@@ -11386,6 +11648,7 @@ function drawSdxPromoContent(c, b, cx, cy, r, hw, t1, t2) {
   const maxWidth = Math.max(1, cx + hw - r * 0.42 - textX);
   const titleSize = r * (b.promoStyle === 'mini' ? 0.54 : 0.65);
   const detailSize = r * 0.29;
+  const light = ribbonLightFontSpec();
   const lineSizes = lines.map((_, i) => i === 0 ? titleSize : detailSize);
   const height = lineSizes.reduce((sum, size) => sum + size * 1.16, 0);
   const scale = Math.min(1, r * 1.45 / Math.max(height, 1));
@@ -11412,10 +11675,14 @@ function drawSdxPromoContent(c, b, cx, cy, r, hw, t1, t2) {
       const style = ribbonStyleAt(b, index);
       const runs = b.richRuns || [];
       const hasWeight = runs.some(run => index >= run.start && index < run.end && run.weight);
-      return { weight:hasWeight ? style.weight : (lineIndex === 0 ? 700 : 400), size:size * style.scale };
+      return {
+        weight:hasWeight ? style.weight : (lineIndex === 0 ? 700 : light.weight),
+        family:hasWeight ? ribbonFontForWeight(style.weight) : (lineIndex === 0 ? ribbonFontForWeight(700) : light.family),
+        size:size * style.scale
+      };
     });
     const widths = chars.map((ch, i) => {
-      c.font = `${styles[i].weight} ${styles[i].size}px ${ribbonFontForWeight(styles[i].weight)}`;
+      c.font = `${styles[i].weight} ${styles[i].size}px ${styles[i].family}`;
       return c.measureText(ch).width;
     });
     const width = widths.reduce((sum, w) => sum + w, 0);
@@ -11425,7 +11692,7 @@ function drawSdxPromoContent(c, b, cx, cy, r, hw, t1, t2) {
     c.scale(horizontalScale, 1);
     let x = 0;
     chars.forEach((ch, i) => {
-      c.font = `${styles[i].weight} ${styles[i].size}px ${ribbonFontForWeight(styles[i].weight)}`;
+      c.font = `${styles[i].weight} ${styles[i].size}px ${styles[i].family}`;
       c.fillText(ch, x, 0);
       x += widths[i];
     });
@@ -11453,16 +11720,18 @@ const organicGraphemeSegmenter = typeof Intl.Segmenter === 'function' ? new Intl
 function organicTextRuns(c, b, text, start, size, styled) {
   const parts = organicGraphemeSegmenter ? Array.from(organicGraphemeSegmenter.segment(text), item => item.segment) : Array.from(text);
   const runs = [];
+  const light = ribbonLightFontSpec();
   let offset = start;
   for (const part of parts) {
-    let weight = 800, scale = 1, customWeight = false;
+    let weight = styled ? 800 : light.weight, scale = 1, customWeight = false;
     if (styled) for (const run of b.richRuns || []) {
       if (offset >= run.start && offset < run.end) {
         if (run.weight) { weight = run.weight; customWeight = true; }
         if (Number.isFinite(run.scale)) scale = run.scale;
       }
     }
-    const font = `${weight} ${size * scale}px ${customWeight ? ribbonFontForWeight(weight) : S.fontName}`;
+    const family = customWeight ? ribbonFontForWeight(weight) : styled ? S.fontName : light.family;
+    const font = `${weight} ${size * scale}px ${family}`;
     const last = runs[runs.length - 1];
     if (last && last.font === font) last.text += part;
     else runs.push({text:part, font, scale});
@@ -11600,6 +11869,7 @@ function drawPillContent(c, b, cx, cy, r, hw, t1, t2) {
   const gap   = r * (isOrganic ? organicGap : 0.28);
   let fs1     = Math.round(r * (isOrganic ? 0.42 : 0.45));
   const fs2   = Math.round(r * (isOrganic ? 0.22 : 0.45));
+  const light = ribbonLightFontSpec();
   const lineH = r * 0.62;
 
   // Available horizontal space (inside rounded ends)
@@ -11620,7 +11890,7 @@ function drawPillContent(c, b, cx, cy, r, hw, t1, t2) {
   let textW = 0;
   let s1 = isOrganic ? '' : t1;
   const s2 = detailLines.map(line => {
-    c.font = `800 ${fs2}px ${S.fontName}`;
+    c.font = `${light.weight} ${fs2}px ${light.family}`;
     const clipped = truncateText(c, line, maxTextW);
     textW = Math.max(textW, c.measureText(clipped).width);
     return clipped;
@@ -11657,7 +11927,7 @@ function drawPillContent(c, b, cx, cy, r, hw, t1, t2) {
     // measure text width for gradient centering
     let maxTW = 0;
     if (s1) { c.font=`800 ${fs1}px ${S.fontName}`; maxTW = Math.max(maxTW, c.measureText(s1).width); }
-    s2.forEach(line => { c.font=`800 ${fs2}px ${S.fontName}`; maxTW = Math.max(maxTW, c.measureText(line).width); });
+    s2.forEach(line => { c.font=`${light.weight} ${fs2}px ${light.family}`; maxTW = Math.max(maxTW, c.measureText(line).width); });
     const textCX = isCentered ? cx : textX + maxTW / 2;
     const halfSpan = maxTW / 2;
     if (isOrganic) {
@@ -11678,11 +11948,11 @@ function drawPillContent(c, b, cx, cy, r, hw, t1, t2) {
       c.font = `800 ${fs1}px ${S.fontName}`;
       c.fillStyle = makeTextFill(c, b, textCX, cy, r, halfSpan);
       c.fillText(s1, textX, cy - lineH / 2);
-      c.font = `800 ${fs2}px ${S.fontName}`;
+      c.font = `${light.weight} ${fs2}px ${light.family}`;
       c.fillStyle = makeTextFill(c, b, textCX, cy, r, halfSpan);
       c.fillText(s2[0], textX, cy + lineH / 2);
     } else {
-      c.font = `800 ${fs1}px ${S.fontName}`;
+      c.font = s1 ? `800 ${fs1}px ${S.fontName}` : `${light.weight} ${fs2}px ${light.family}`;
       c.fillStyle = makeTextFill(c, b, textCX, cy, r, halfSpan);
       c.fillText(s1 || s2[0], textX, cy);
     }
@@ -12778,7 +13048,6 @@ document.getElementById('resetBtn').addEventListener('click', () => {
 // ── No-Selection card wiring ─────────────────────────────────────────────────
 (function() {
   const noSelInput = document.getElementById('noSelProductInput');
-  const noSelBadge = document.getElementById('noSelAddBadge');
   if (noSelInput) {
     noSelInput.addEventListener('change', e => {
       // Relay to main productInput
@@ -12789,13 +13058,7 @@ document.getElementById('resetBtn').addEventListener('click', () => {
       Array.from(e.target.files).forEach(f => dt.items.add(f));
       main.files = dt.files;
       main.dispatchEvent(new Event('change'));
-    });
-  }
-  if (noSelBadge) {
-    noSelBadge.addEventListener('click', () => {
-      // Click the add-badge button in the left panel
-      const btn = document.getElementById('addBadgeBtn') || document.querySelector('[id*="addBadge"]');
-      if (btn) btn.click();
+      e.target.value = '';
     });
   }
 })();
@@ -12958,6 +13221,7 @@ function _layoutAddText(item, x, y, maxWidth) {
     trackingPx:role.trackingPx ?? 0,
     _roleSize:true,
     _layoutManaged:true,
+    _autoTextColor:S.layoutStyle !== 'fullbleedstory',
     _layoutAttached:true,
     _layoutStyle:S.layoutStyle || null,
     _layoutIndex:Number.isFinite(item._layoutIndex) ? item._layoutIndex : null,
@@ -13104,6 +13368,20 @@ function _reflowLayoutForFt(ft) {
   if (typeof LAYOUT_MODELS === 'undefined' || !LAYOUT_MODELS[ft._layoutStyle]) return false;
   if (typeof reflowDeclarativeLayout !== 'function') return false;
   return !!reflowDeclarativeLayout(ft._layoutStyle);
+}
+
+function _slReflowInlineText(ft) {
+  const meta = ft?._smartLayoutText;
+  if (!meta?.attached || meta.role !== 'headline' || S.product?._smartLayout !== meta.layout) return false;
+  const support = Object.values(S.freeTexts || {}).find(item =>
+    item._smartLayoutText?.layout === meta.layout &&
+    item._smartLayoutText.role === 'supportingText' &&
+    item._smartLayoutText.attached
+  );
+  if (!support) return false;
+  const gap = Math.max(8, Math.round((ft.fontSize || 16) * 0.35 * DW / Math.max(1, CW)));
+  support.y = Math.round(ft.y + _layoutTextHeightDoc(ft) + gap);
+  return true;
 }
 
 function _captureManualLayoutAnchor(ft) {
@@ -13301,18 +13579,6 @@ function _layoutReflowSplit(model) {
 function _layoutReflowOfferHero(model) {
   if (!model || model.kind !== 'offer-product-hero') return false;
   const safeDoc = _layoutSafeDoc();
-
-  // Existing background system — no new paint path.
-  const findPreset = id => BG_PRESETS.find(p => p.id === id);
-  S.bg = findPreset('p-hz') || findPreset('p-wh') || S.bg;
-  S.bgSplit = S.bgSplit || {enabled:false, angle:135, pos:50, color:'#ffffff'};
-  S.bgSplit.enabled = false;
-
-  // Reuse the existing Swisscom Stripe primitive for the thin diagonal accent.
-  S.stripe = true;
-  S.stripeY = model.stripe?.y ?? 95;
-  S.stripeAngle = model.stripe?.angle ?? -14;
-  S.stripeWidth = model.stripe?.width ?? 28;
 
   const p = S.product;
   if (p) {
@@ -14102,6 +14368,10 @@ function _slPlanInDocumentSpace(layout, prod, input) {
   try {
     plan = _slPlan(layout, prod, input);
     if (!plan) throw new Error('_slPlan returned null or undefined');
+    plan.fts.forEach(ft => {
+      ft._smartLayoutText = {layout, role:ft._smartRole, attached:true};
+    });
+    plan.smartLayoutTextRects = _slTextLineRects(plan.fts);
     // Badge contrast decision also in document space (viewport-independent sampling grid).
     if (plan.badge) {
       plan.badgeDark = _slTextColor({ x:plan.badge.x - plan.badge.r, y:plan.badge.y - plan.badge.r,
@@ -14123,6 +14393,13 @@ function _slPlanInDocumentSpace(layout, prod, input) {
   plan.documentSpace = { DW, DH, scales };
   return plan;
 }
+function _slDetachPriceBadge(badge = S.badge) {
+  const meta = badge?._smartLayoutPrice;
+  if (!meta || !meta.attached) return false;
+  meta.attached = false;
+  if (S.selected === 'badge') syncBadgeProps();
+  return true;
+}
 function _slMakeText(text, roleKey, color, zoneW, smartRole) {
   const role = FT_STYLES[roleKey] || FT_STYLES.body;
   return {
@@ -14135,8 +14412,19 @@ function _slMakeText(text, roleKey, color, zoneW, smartRole) {
     trackingPx:role.trackingPx ?? 0,
     _roleSize:false,            // fitted size: scale proportionally on format change
     _smartRole:smartRole,       // marks Smart-Layout text for later re-apply (plain data)
+    _autoTextColor:true,
     glow:{enabled:false,opacity:0.70,radius:0.04,colorA:'#F20505',colorB:'#0445C8',colorC:'#1FB9FF'}
   };
+}
+function _slWordsFit(ft) {
+  const words = (ft.text || '').match(/\S+/g) || [];
+  const ctx = document.createElement('canvas').getContext('2d');
+  return _slDocMode.scales.every(s => {
+    ctx.font = `${ft.fontWeight||'800'} ${Math.round(ft.fontSize * s)}px ${getFtFontName(ft)}`;
+    applyFtCanvasTracking(ctx, ft, s);
+    // Leave room for preview font-size rounding between the checked export scales.
+    return words.every(word => ctx.measureText(word).width <= (ft.maxWidth - 2) * s);
+  });
 }
 // Shrink font in 6% steps (never below minScale × role size) until the wrapped text fits.
 function _slFitText(ft, zoneW, maxH, minScale) {
@@ -14148,25 +14436,18 @@ function _slFitText(ft, zoneW, maxH, minScale) {
     ft.fontSize = next; b = _slMeasure(ft);
   }
   if (ft._heroWrap && _slDocMode) {
-    const words = (ft.text || '').match(/\S+/g) || [];
-    const ctx = document.createElement('canvas').getContext('2d');
-    const wordsFit = () => _slDocMode.scales.every(s => {
-      ctx.font = `${ft.fontWeight||'800'} ${Math.round(ft.fontSize * s)}px ${getFtFontName(ft)}`;
-      applyFtCanvasTracking(ctx, ft, s);
-      return words.every(word => ctx.measureText(word).width <= ft.maxWidth * s);
-    });
     const original = ft.fontSize, minWordSize = Math.max(min, original * 0.65);
-    if (!wordsFit()) {
+    if (!_slWordsFit(ft)) {
       ft.fontSize = minWordSize;
-      const canFit = wordsFit();
+      const canFit = _slWordsFit(ft);
       ft.fontSize = original;
-      while (canFit && !wordsFit()) {
+      while (canFit && !_slWordsFit(ft)) {
         const next = Math.max(minWordSize, Math.round(ft.fontSize * 0.94 * 10) / 10);
         if (next >= ft.fontSize) break;
         ft.fontSize = next;
       }
     }
-    if (wordsFit()) b = _slMeasure(ft);
+    if (_slWordsFit(ft)) b = _slMeasure(ft);
     else ft.fontSize = original;
   }
   return { b, fits: b.h <= maxH + 0.5 && b.w <= zoneW + 0.5 };
@@ -14493,7 +14774,7 @@ function _slRectDist(a, b) {
 // Candidate builders. Each returns { id, label, tb, pz, pa, r, cands } in document units.
 function _slHeroCandidate(kind, p, prod, input) {
   const { safe, gap, IW, IH, m, o, hasPrice } = p, roles = SL_HERO_ROLES, warns = [];
-  let r = Math.round(m * 0.15), tb, pz, pa = { x:'center', y:'center' }, cands, label;
+  let r = Math.round(m * 0.18), tb, pz, pa = { x:'center', y:'center' }, cands, label;
   const textWithBadgeBelow = (tz) => {
     // Hero badge refinement (unchanged rule): reserve a badge zone under the text when the headline
     // keeps ≥ 90 % of its size; centre "text + badge" as one group inside the text zone.
@@ -14636,7 +14917,9 @@ function _slPlanHeroAdaptive(prod, input) {
   const valid = results.filter(x => !x.rej.length);
   // Prefer a fitting text block when one exists; retain warned candidates as a fallback.
   const clean = valid.filter(x => !x.c.warns.length);
-  const pool = clean.length ? clean : valid.length ? valid : results;
+  const fitting = clean.length ? clean : valid.length ? valid : results;
+  const intact = fitting.filter(x => x.c.tb.fts.every(ft => _slWordsFit(ft)));
+  const pool = intact.length ? intact : fitting;
   const hc = pool.reduce((p, q) => (q.head.fontSize > p.head.fontSize + 1e-9 ? q : p));
   const pc = pool.reduce((p, q) => (Math.min(q.a, SL_HERO_H.pcap) > Math.min(p.a, SL_HERO_H.pcap) + 1e-9 ? q : p));
   const Hmax = hc.head.fontSize, aH = hc.a, Pmax = Math.min(pc.a, SL_HERO_H.pcap), hP = pc.head.fontSize;
@@ -15014,27 +15297,7 @@ document.getElementById('slHeroBackdrop').addEventListener('click', () => {
 });
 
 function _slHeroBackgroundChanged() {
-  const meta = S.product?._heroSnapshot;
-  if (S.product?._smartLayout !== 'hero' || S.layoutStyle || !meta || !(CW > 0 && CH > 0 && DW > 0 && DH > 0)) return;
-  if ((S.bg?.type === 'image' || S.bg?.type === 'brand-image') && !imgCache[S.bg.id]) return;
-  try {
-    const unchanged = _slHeroIsUnchanged();
-    const ctx = document.createElement('canvas').getContext('2d');
-    for (const id of [meta.headId, meta.supportId]) {
-      const ft = S.freeTexts?.[id];
-      if (!ft) continue;
-      const bounds = getFtBounds(ft, ctx, 1, 1, CW / DW, CH / DH);
-      ft.color = _slTextColor({ x:bounds.glyphX, y:bounds.y, w:bounds.w, h:bounds.h });
-      ft.fgGradient = false;
-      ft.gradientRange = null;
-    }
-    if (unchanged) _slRecordHeroBaseline(meta);
-    syncFtProps();
-    _slHeroContrastOffer();
-  } catch (e) {
-    console.error('[Smart Layout] Textkontrast konnte nicht aktualisiert werden:', e);
-    _slStatus('Textkontrast konnte nicht automatisch aktualisiert werden. Bitte Textfarben prüfen.', 'warn');
-  }
+  _slHeroContrastOffer();
 }
 
 function _slHeroFormatIntent() {
@@ -15087,11 +15350,11 @@ function _slReflowHero(intent) {
         S.freeTexts[id] = { ...ft, id };
         if (!(S.layerOrder || []).includes(id)) (S.layerOrder || (S.layerOrder = [])).push(id);
       } else {
-        Object.assign(existing, { x:ft.x, y:ft.y, fontSize:ft.fontSize, maxWidth:ft.maxWidth, color:ft.color, _heroWrap:ft._heroWrap });
+        Object.assign(existing, { x:ft.x, y:ft.y, fontSize:ft.fontSize, maxWidth:ft.maxWidth, _heroWrap:ft._heroWrap });
       }
       ids[i] = id;
     });
-    if (hasBadge && plan.badge) Object.assign(S.badge, {
+    if (hasBadge && plan.badge && S.badge?._smartLayoutPrice?.attached !== false) Object.assign(S.badge, {
       x:plan.badge.x, y:plan.badge.y, r:plan.badge.r, baseR:plan.badge.r
     });
     _slRecordHeroBaseline({ headId:ids[0], supportId:plan.fts.length > 1 ? ids[1] : null, hasBadge:!!plan.badge });
@@ -15193,8 +15456,8 @@ async function smartLayoutApply() {
     try {
       Object.assign(prod, plan.product, { baseW:plan.product.w, baseH:plan.product.h });
       delete prod._layoutManaged; delete prod._layoutAttached; delete prod._layoutStyle; delete prod.isPlaceholder;
-      if (_slLayout === 'hero') prod._smartLayout = 'hero';
-      else { delete prod._smartLayout; delete prod._heroSnapshot; }
+      prod._smartLayout = _slLayout;
+      if (_slLayout !== 'hero') delete prod._heroSnapshot;
       S.product = prod;
       if (plan.badge) {
         const prev = S.badge && S.badge.priceMode ? S.badge : null;
@@ -15205,6 +15468,7 @@ async function smartLayoutApply() {
                 || CORP_COLORS.find(c => c.id === ((_slLayout === 'offer' || darkBehind) ? 'cc-red' : 'cc-blue')) || CORP_COLORS[2];
         S.badge = {
           kind:'circle', shape:'circle', aspect:1, priceMode:true, priceKind,
+          _smartLayoutPrice:{layout:_slLayout, attached:true},
           colorId:cc.id, fill:JSON.parse(JSON.stringify(cc.fill)), fg:cc.fg, fgGradient:false, fgGradientFlip:false,
           text1:price, text2:'', streichpreis: (priceKind === 'top' && prev?.streichpreis) ? prev.streichpreis : '',
           x:plan.badge.x, y:plan.badge.y, r:plan.badge.r, baseR:plan.badge.r, opacity:1,
@@ -15244,7 +15508,7 @@ async function smartLayoutApply() {
       S.layerOrder = [...(panelSlot ? [panelSlot] : []), 'product', ...others, ...(S.badge ? ['badge'] : []), ...plan.fts.map(f => f.id)];
       S.layoutStyle = null;                       // no declarative reflow afterwards
       document.querySelectorAll('.layout-style-card').forEach(el => el.classList.remove('active'));
-      S.selected = null; multiSel.clear();
+      S.selected = plan.badge ? 'badge' : null; multiSel.clear();
       rebuildLayerPanel(); syncBadgeProps(); render();
       if (_slLayout === 'hero') _slRecordHeroBaseline({
         headId:plan.fts[0].id, supportId:plan.fts[1]?.id || null, hasBadge:!!plan.badge
@@ -15303,6 +15567,22 @@ function _slPrefill() {
   document.getElementById('slProductBtn').addEventListener('click', () => document.getElementById('slProductFile').click());
   document.getElementById('slProductFile').addEventListener('change', _slSyncProductName);
   document.getElementById('slApply').addEventListener('click', () => { smartLayoutApply(); });
+  document.getElementById('smartPriceReflowBtn').addEventListener('click', () => {
+    const meta = S.badge?._smartLayoutPrice;
+    if (!meta) return;
+    const texts = Object.values(S.freeTexts || {});
+    const head = texts.find(ft => ft._smartRole === 'headline');
+    if (!head) {
+      _slStatus('Die Smart-Layout-Headline fehlt. Bitte Smart Layout erneut anwenden.', 'warn');
+      return;
+    }
+    _slLayout = meta.layout;
+    document.getElementById('slHeadline').value = head.text || '';
+    document.getElementById('slSupport').value = texts.find(ft => ft._smartRole === 'supportingText')?.text || '';
+    document.getElementById('slPrice').value = S.badge.text1 || '';
+    document.getElementById('slPriceKind').value = S.badge.priceKind || 'top';
+    document.getElementById('slApply').click();
+  });
   const form = document.querySelector('.sl-form');
   if (form) { form.addEventListener('focusin', _slPrefill); form.addEventListener('mouseenter', _slPrefill); }
 })();
