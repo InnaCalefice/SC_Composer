@@ -261,6 +261,8 @@ header .spacer { flex:1; min-width:12px; }
 .fmt-px { display:block; font-size:11.5px; font-weight:700; white-space:nowrap; letter-spacing:-.1px; }
 .fmt-ratio { display:block; font-size:10.5px; font-weight:500; opacity:.55; white-space:nowrap; margin-top:1px; }
 #mainCanvas { border-radius:10px; box-shadow:0 0 0 1px var(--border),0 20px 60px rgba(0,0,0,.7); user-select:auto; -webkit-user-drag:none; cursor:default; max-width:100%; display:block; }
+#mainCanvas:focus-visible { outline:3px solid var(--interactive); outline-offset:4px; }
+.sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
 
 /* ── Properties ── */
 .props { width:368px; min-width:320px; max-width:460px; flex-shrink:0; background:var(--surface-inspector); border-left:1px solid var(--border); display:flex; flex-direction:column; overflow-y:auto; padding:0 0 20px; gap:0; }
@@ -428,6 +430,7 @@ input[type="range"]::-moz-range-thumb { width:15px; height:15px; border-radius:5
       .layout-style-card svg, .layout-style-card img { width: 45px; height: 60px; align-self: center; border-radius: 4px; display: block; flex-shrink: 0; object-fit: contain; }
       /* ── Smart Layout panel ── */
       .sl-intro { font-size: var(--font-xs, 11px); color: var(--text-muted); line-height: 1.45; margin: -2px 0 8px; }
+      .sl-help { font-size: var(--font-xs, 11px); color: var(--text-muted); line-height: 1.45; margin: 0; }
       .sl-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
       .sl-card { border: 1.5px solid var(--border); border-radius: var(--radius-lg); background: var(--surf2); padding: 5px 4px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-secondary); font: inherit; font-size: var(--font-xs, 11px); font-weight: 600; transition: border-color .15s; }
       .sl-card svg { width: 40px; height: 40px; display: block; border-radius: 4px; }
@@ -458,6 +461,10 @@ input[type="range"]::-moz-range-thumb { width:15px; height:15px; border-radius:5
       }
 
 /* ── Phase 6: Shape selector buttons (badge panel) ── */
+.shape-help {
+  margin: 0 0 6px; color: var(--text-muted); font-size: var(--font-xs);
+  line-height: 1.45;
+}
 .shape-sel-btn {
   padding: 7px 4px; border-radius: var(--radius); cursor: grab;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -549,6 +556,7 @@ input[type="range"]::-moz-range-thumb { width:15px; height:15px; border-radius:5
 }
 .layer-row:hover { background: var(--surface-hover); }
 .layer-row.active { background: var(--interactive-subtle); border-color: rgba(56,120,240,.2); color: var(--text-primary); }
+.layer-row:focus-visible { outline: 2px solid var(--interactive); outline-offset: 1px; }
 .layer-row-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: .6; }
 .layer-row-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .layer-row-actions { display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
@@ -931,6 +939,10 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
     <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>
     <span class="theme-label">Dark</span>
   </button>
+  <button type="button" class="hbtn-svg" id="headerSmartLayoutBtn" title="Smart Layout öffnen" aria-label="Smart Layout öffnen">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5l1.5 4L13.5 7l-4 1.5L8 12.5 6.5 8.5 2.5 7l4-1.5L8 1.5Z"/><path d="M12.5 10.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg>
+    Smart Layout
+  </button>
   <!-- Primary: Export -->
   <button class="hbtn-export" id="headerExportBtn" title="Bild exportieren">
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1v8"/><path d="M4 6l3 3 3-3"/><path d="M2 10v1.5A1.5 1.5 0 0 0 3.5 13h7a1.5 1.5 0 0 0 1.5-1.5V10"/></svg>
@@ -1101,6 +1113,16 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
         <span class="lib-label">Smart Layout</span>
       </div>
       <p class="sl-intro">Ordnet Produkt, Headline und Preis automatisch an. Danach bleibt alles frei bearbeitbar.</p>
+      <div class="sl-form">
+        <div class="sl-field">
+        <span class="sl-lbl">Produktbild</span>
+          <div class="sl-file-row">
+          <button type="button" id="slProductBtn" class="sl-btn">Bild wählen …</button>
+            <span id="slProductName" class="sl-file-name">Vorhandenes Produkt wird verwendet</span>
+            <input type="file" id="slProductFile" accept="image/*" hidden>
+          </div>
+        <p class="sl-help" id="slProductHelp">Das aktuelle Produktbild wird automatisch verwendet. Lade nur ein anderes Bild hoch, wenn du es ersetzen möchtest.</p>
+        </div>
       <div class="sl-cards" role="radiogroup" aria-label="Smart Layout wählen">
         <button type="button" class="sl-card active" data-sl="hero" role="radio" aria-checked="true" title="Product Hero: Produkt im Zentrum">
           <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="4" fill="#eef2f8"/><rect x="5" y="5" width="22" height="3.5" rx="1" fill="#040D33"/><rect x="5" y="10" width="15" height="2" rx="1" fill="#040D33" opacity=".5"/><rect x="9" y="16" width="22" height="19" rx="3" fill="#9fb3cc"/><circle cx="32" cy="17" r="5" fill="#0445C8"/></svg>
@@ -1119,15 +1141,6 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
           <span>Type &amp; Product</span>
         </button>
       </div>
-      <div class="sl-form">
-        <div class="sl-field">
-          <span class="sl-lbl">Produktbild</span>
-          <div class="sl-file-row">
-            <button type="button" id="slProductBtn" class="sl-btn">Bild wählen …</button>
-            <span id="slProductName" class="sl-file-name">Vorhandenes Produkt wird verwendet</span>
-            <input type="file" id="slProductFile" accept="image/*" hidden>
-          </div>
-        </div>
         <label class="sl-field"><span class="sl-lbl">Headline <em>*</em></span>
           <textarea id="slHeadline" rows="2" maxlength="160" placeholder="z. B. Das neue Smartphone"></textarea></label>
         <label class="sl-field"><span class="sl-lbl">Zusatztext <small>(optional)</small></span>
@@ -1178,6 +1191,7 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
 
         <!-- 1. Form wählen -->
         <div class="lib-label" style="margin-top:8px;">Form</div>
+      <p class="shape-help" id="ribbonShapeHelp">Kreis für kompakte Preis-Badges · Pill für längere Textzeilen · Button für rechteckige Labels · Organic für eine auffälligere, organische Form.</p>
         <div id="ribbonShapeGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:2px;">
           <button class="shape-sel-btn active shape-btn" data-shape="circle" draggable="true">
             <div class="ssbg" style="width:28px;height:28px;border-radius:50%;"></div>Kreis
@@ -1322,12 +1336,14 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       <label class="motion-drop" id="motionDrop">
         <input id="motionUpload" type="file" accept="video/webm,video/mp4,.webm,.mp4,.mov,.zip,application/zip" hidden>
         <strong>+ Motion laden</strong>
-        <span>WebM für schnelle Vorschau oder Binkies Image Strip ZIP für Motion-Vorschau.</span>
+        <span>Video für eine schnelle Vorschau (WebM empfohlen; MP4/MOV je nach Browser) oder ein Binkies Image Strip ZIP mit PNG-Frames.</span>
       </label>
       <div style="border:1px solid #47515c;border-radius:9px;padding:10px;margin:10px 0;font-size:12px">
         <strong>Smooth Loop · 2 Frames (Beta)</strong>
-        <div style="margin-top:8px">Frame A / Frame B (PNG, JPG)</div>
+        <div style="margin-top:8px;margin-bottom:6px;color:#aeb9c1;line-height:1.4">Für eine Vorschau aus zwei Einzelbildern lade hier zwei PNG- oder JPG-Dateien mit gleichen Abmessungen hoch.</div>
+        <label for="smoothFrameA">Bild A (PNG/JPG)</label>
         <input id="smoothFrameA" type="file" accept="image/png,image/jpeg" style="width:100%;margin:5px 0">
+        <label for="smoothFrameB">Bild B (PNG/JPG)</label>
         <input id="smoothFrameB" type="file" accept="image/png,image/jpeg" style="width:100%;margin:5px 0">
         <label>Übergang <span id="smoothTransitionValue">1.2 s</span></label>
         <input id="smoothTransition" type="range" min="400" max="3000" step="100" value="1200" style="width:100%">
@@ -1346,6 +1362,12 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
         <div style="display:flex;justify-content:space-between;margin-top:12px;margin-bottom:4px"><span class="insp-sub-label" style="margin:0">Größe</span><span id="motionScaleVal" style="font-size:12px;color:#8fb9ff;font-weight:700">80%</span></div>
         <input type="range" id="motionScale" min="20" max="140" value="80" style="width:100%">
         <label style="display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;color:#c8d1d7"><input type="checkbox" id="motionLoop" checked> Loop</label>
+        <details style="margin-top:12px;border-top:1px solid #303a43;padding-top:10px;">
+          <summary style="cursor:pointer;font-size:12px;font-weight:700;color:#c8d1d7;">Motion-Frame exportieren</summary>
+          <div id="motionExportInfo" role="status" style="font-size:11px;color:#8d9aa5;line-height:1.4;margin-top:8px;"></div>
+          <button id="exportMotionFrameBtn" type="button" class="isp-btn-secondary" style="width:100%;margin-top:8px;">PNG · aktueller Frame</button>
+          <button id="exportMotionRawFrameBtn" type="button" class="isp-btn-secondary" hidden style="width:100%;margin-top:6px;">PNG · Original-Frame</button>
+        </details>
         <button class="isp-btn-secondary" id="motionRemove" style="width:100%;margin-top:12px;color:var(--danger-action);border-color:var(--danger-border)">✕ Motion entfernen</button>
       </div>
       <div class="motion-status" style="margin-top:12px"><b>Motion Sources</b><br>WebM = schnelle Vorschau · Image Strip ZIP = originale RGBA-Frames für Motion-Vorschau.</div>
@@ -1410,7 +1432,8 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
     </div>
     </div>
     <div class="canvas-area">
-    <canvas id="mainCanvas" draggable="false"></canvas>
+    <canvas id="mainCanvas" tabindex="0" role="group" aria-label="Arbeitsfläche. Alt plus Pfeil hoch oder runter hebt die nächste Ebene hervor; Enter wählt sie aus. Pfeiltasten verschieben das ausgewählte Element, Umschalttaste plus Pfeiltaste verschiebt um zehn Pixel. Escape bricht die Ebenennavigation ab." aria-describedby="canvasKeyboardStatus" draggable="false"></canvas>
+    <div id="canvasKeyboardStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <!-- Phase 5C: Alignment & Distribution toolbar — shown when ≥2 objects selected -->
     <div id="alignToolbar" role="toolbar" aria-label="Alignment tools">
       <span class="at-label">Ausrichten</span>
@@ -1674,7 +1697,7 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
         </details>
       <div class="typo-card typo-block-card">
         <div class="typo-card-head"><div><div class="typo-card-title">Textblock</div><div class="typo-card-help">Einstellungen für den gesamten Ribbon-Text</div></div><span class="typo-block-badge">Gesamt</span></div>
-        <div class="prop-row typo-font-row"><span class="prop-label">Grundschrift</span><div style="display:flex;gap:5px;flex:1;min-width:0;"><select id="fontSelect" class="sel-res" style="flex:1;min-width:0;"><option value="">System</option></select><label class="typo-upload-btn" title="Schriftdatei laden">↑<input type="file" accept=".ttf,.otf,.woff,.woff2" id="fontFileInput" style="display:none" multiple></label></div></div>
+        <div class="prop-row typo-font-row"><span class="prop-label">Grundschrift</span><div style="display:flex;gap:5px;flex:1;min-width:0;"><select id="fontSelect" class="sel-res" style="flex:1;min-width:0;"><option value="">Swisscom</option></select><label class="typo-upload-btn" title="Schriftdatei laden">↑<input type="file" accept=".ttf,.otf,.woff,.woff2" id="fontFileInput" style="display:none" multiple></label></div></div>
         <div class="typo-font-note">Ändert die Grundschrift des ganzen Textblocks. Markierte Wörter können oben abweichend formatiert werden.</div>
         <div id="ribbonLineHeightRow" class="typo-lineheight-row"><div class="typo-slider-head"><span>Zeilenabstand</span><span id="ribbonLineHeightVal">100%</span></div><input id="ribbonLineHeight" type="range" min="80" max="140" step="1" value="100"></div>
       </div>
@@ -1960,6 +1983,7 @@ let snapGuides = []; // [{axis:'x'|'y', pos:number}] — declared early to avoid
 let autoTextBackgroundCache = null;
 const _gridOverlay = { on:false, rows:false }; // Grid overlay: temporary editor UI state (not part of S / snapshots)
 let hoverObj = null;  // Phase 5A: hovered object key for canvas hover ring
+let keyboardBrowseId = null;
 let _nudgeUndoTimer = null; // Phase 5B.1: debounce nudge undo entries into one per nudge sequence
 const multiSel = new Set(); // Phase 5C: multi-selection set (object keys)
 let multiDragStartPos = null;   // Phase 5C: Map of key→{bx,by} for group drag
@@ -3131,23 +3155,39 @@ function rebuildLayerPanel() {
   if (!panel) return;
   panel.innerHTML = '';
   // Show active layers, top-first (reversed)
-  const active = S.layerOrder.filter(id => {
-    if (id==='product')  return !!S.product;
-    if (id==='product2') return !!S.product2;
-    if (id==='badge')    return !!S.badge;
-    if (id==='badge2')   return !!S.badge2;
-    if (id.startsWith('xbadge_')) { const _i=parseInt(id.split('_')[1]); return !!(S.extraBadges||[])[_i]; }
-    if (id==='aiLabel')  return !!S.aiLabel;
-    if (id==='stripe')   return S.stripe;
-    if (id==='label')    return !!(S.label?.text1||S.label?.text2);
-    if (id.startsWith('ft_')) return !!(S.freeTexts && S.freeTexts[id]);
-    return false;
-  });
+  const active = getActiveLayerIds();
   if (!active.length) { panel.innerHTML='<div style="font-size:10px;color:#555;padding:2px 0">Noch keine Elemente</div>'; return; }
   [...active].reverse().forEach((id, vi) => {
     const realIdx = active.length - 1 - vi; // index in active array
     const row = document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;gap:6px;min-height:32px;padding:3px 5px 3px 8px;background:#1a1a1a;border:1px solid #252525;border-radius:6px;';
+    row.className = 'layer-row' + (S.selected === id ? ' active' : '');
+    row.dataset.layerId = id;
+    row.setAttribute('role', 'button');
+    row.setAttribute('tabindex', '0');
+    row.setAttribute('aria-pressed', String(S.selected === id));
+    row.setAttribute('aria-label', 'Ebene auswählen: ' + (id.startsWith('ft_')
+      ? ((S.freeTexts?.[id]?.text || 'Text').split('\n')[0].trim() || 'Text')
+      : (LAYER_LABELS[id] || (id.startsWith('xbadge_') ? 'Ribbon ' + (parseInt(id.split('_')[1]) + 3) : id))));
+    row.addEventListener('click', event => {
+      if (event.target.closest('button')) return;
+      keyboardBrowseId = null;
+      document.getElementById('canvasKeyboardStatus').textContent = '';
+      S.selected = id;
+      multiSel.clear();
+      updateAlignToolbar();
+      panel.querySelectorAll('.layer-row').forEach(layer => {
+        const selected = layer.dataset.layerId === id;
+        layer.classList.toggle('active', selected);
+        layer.setAttribute('aria-pressed', String(selected));
+      });
+      render();
+    });
+    row.addEventListener('keydown', event => {
+      if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      row.click();
+    });
+    row.style.cssText='display:flex;align-items:center;gap:6px;min-height:32px;padding:3px 5px 3px 8px;';
     const lbl = document.createElement('span');
     if (id.startsWith('ft_')) {
       const ft = S.freeTexts?.[id];
@@ -3164,13 +3204,15 @@ function rebuildLayerPanel() {
     const ai = active.indexOf(id);
     up.disabled = (ai === active.length - 1);
     up.style.opacity = up.disabled ? '0.25' : '1';
-    up.onclick = () => {
+    up.onclick = event => {
+      event.stopPropagation();
       // Move relative to the next ACTIVE layer, skipping dormant/null slots.
       const cur = active.indexOf(id);
       if (cur >= 0 && cur < active.length - 1) {
         const other = active[cur + 1];
         const io = S.layerOrder.indexOf(id), jo = S.layerOrder.indexOf(other);
         if (io >= 0 && jo >= 0) {
+          pushLayerOrderUndo();
           [S.layerOrder[io], S.layerOrder[jo]] = [S.layerOrder[jo], S.layerOrder[io]];
           rebuildLayerPanel(); render();
         }
@@ -3181,12 +3223,14 @@ function rebuildLayerPanel() {
     dn.style.cssText='width:28px;height:26px;background:#232323;border:1px solid #303030;border-radius:5px;color:#6ea0ff;cursor:pointer;font-size:14px;padding:0;';
     dn.disabled = (ai === 0);
     dn.style.opacity = dn.disabled ? '0.25' : '1';
-    dn.onclick = () => {
+    dn.onclick = event => {
+      event.stopPropagation();
       const cur = active.indexOf(id);
       if (cur > 0) {
         const other = active[cur - 1];
         const io = S.layerOrder.indexOf(id), jo = S.layerOrder.indexOf(other);
         if (io >= 0 && jo >= 0) {
+          pushLayerOrderUndo();
           [S.layerOrder[io], S.layerOrder[jo]] = [S.layerOrder[jo], S.layerOrder[io]];
           rebuildLayerPanel(); render();
         }
@@ -3194,6 +3238,21 @@ function rebuildLayerPanel() {
     };
     row.appendChild(lbl); row.appendChild(up); row.appendChild(dn);
     panel.appendChild(row);
+  });
+}
+
+function getActiveLayerIds() {
+  return S.layerOrder.filter(id => {
+    if (id==='product')  return !!S.product;
+    if (id==='product2') return !!S.product2;
+    if (id==='badge')    return !!S.badge;
+    if (id==='badge2')   return !!S.badge2;
+    if (id.startsWith('xbadge_')) { const _i=parseInt(id.split('_')[1]); return !!(S.extraBadges||[])[_i]; }
+    if (id==='aiLabel')  return !!S.aiLabel;
+    if (id==='stripe')   return S.stripe;
+    if (id==='label')    return !!(S.label?.text1||S.label?.text2);
+    if (id.startsWith('ft_')) return !!(S.freeTexts && S.freeTexts[id]);
+    return false;
   });
 }
 
@@ -5066,7 +5125,7 @@ function applyFtCanvasTracking(ctx, ft, designToCanvasScale) {
     const ft = currentFt(); if (!ft) return;
     pushUndo();
     const newId = 'ft_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
-    S.freeTexts[newId] = {...JSON.parse(JSON.stringify(ft)), id: newId, x: ft.x + 24, y: ft.y + 24};
+    S.freeTexts[newId] = _slCopyFreeText(ft, newId);
     S.layerOrder.push(newId);
     S.selected = newId;
     syncFtProps(); render();
@@ -6293,12 +6352,42 @@ document.getElementById('headerExportBtn').addEventListener('click', () => {
     const b = getBadgeBySlot(slot);
     return b?.kind === 'organic' && organicTextOverflow.get(b);
   });
-  document.getElementById('exportModal').style.display = 'flex';
+  const modal = document.getElementById('exportModal');
+  modal._returnFocus = document.activeElement;
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden', 'false');
+  document.getElementById('expPng').focus();
 });
+function closeExportModal() {
+  const modal = document.getElementById('exportModal');
+  modal.style.display = 'none';
+  modal.setAttribute('aria-hidden', 'true');
+  if (modal._returnFocus?.isConnected) modal._returnFocus.focus();
+}
 // Close modal on backdrop click
 document.getElementById('exportModal').addEventListener('click', e => {
-  if (e.target === document.getElementById('exportModal')) document.getElementById('exportModal').style.display = 'none';
+  if (e.target === document.getElementById('exportModal')) closeExportModal();
 });
+document.getElementById('exportModal').addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeExportModal();
+    return;
+  }
+  if (e.key !== 'Tab') return;
+  const modal = document.getElementById('exportModal');
+  const focusable = [...modal.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), [href], [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.getClientRects().length);
+  if (!focusable.length) return;
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault(); first.focus();
+  }
+});
+document.getElementById('cancelExportBtn').addEventListener('click', closeExportModal);
 
 function setStatus(msg,type='') {
   const e=document.getElementById('statusEl');
@@ -7084,6 +7173,69 @@ function docXY(e) {
   return { x: cx * sx, y: cy * sy };
 }
 
+function getLayerAccessibleName(id) {
+  if (id.startsWith('ft_')) return (S.freeTexts?.[id]?.text || 'Текст').split('\n')[0].trim() || 'Текст';
+  return LAYER_LABELS[id] || (id.startsWith('xbadge_') ? 'Ribbon ' + (parseInt(id.split('_')[1]) + 3) : id);
+}
+function clearKeyboardLayerBrowse(message = '') {
+  if (!keyboardBrowseId) return;
+  keyboardBrowseId = null;
+  document.getElementById('canvasKeyboardStatus').textContent = message;
+  render();
+}
+canvas.addEventListener('keydown', event => {
+  if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    event.preventDefault();
+    event.stopPropagation();
+    const topFirst = getActiveLayerIds().reverse();
+    if (!topFirst.length) {
+      document.getElementById('canvasKeyboardStatus').textContent = 'Нет доступных слоёв.';
+      return;
+    }
+    const currentId = keyboardBrowseId || S.selected;
+    const currentIndex = topFirst.indexOf(currentId);
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const nextIndex = currentIndex < 0
+      ? (step > 0 ? 0 : topFirst.length - 1)
+      : (currentIndex + step + topFirst.length) % topFirst.length;
+    keyboardBrowseId = topFirst[nextIndex];
+    document.getElementById('canvasKeyboardStatus').textContent =
+      getLayerAccessibleName(keyboardBrowseId) + '. Нажмите Enter, чтобы выбрать слой, или Escape, чтобы отменить.';
+    render();
+    return;
+  }
+  if (keyboardBrowseId && event.key === 'Enter') {
+    event.preventDefault();
+    event.stopPropagation();
+    const id = keyboardBrowseId;
+    keyboardBrowseId = null;
+    hoverObj = null;
+    multiSel.clear();
+    S.selected = id;
+    updateAlignToolbar();
+    document.getElementById('canvasKeyboardStatus').textContent = getLayerAccessibleName(id) + ' выбран.';
+    rebuildLayerPanel();
+    render();
+    return;
+  }
+  if (keyboardBrowseId && event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    clearKeyboardLayerBrowse('Навигация по слоям отменена.');
+    return;
+  }
+  if (keyboardBrowseId && (
+    event.key === 'Delete' || event.key === 'Backspace' || event.key.startsWith('Arrow') ||
+    ((event.ctrlKey || event.metaKey) && ['z', 'd'].includes(event.key.toLowerCase()))
+  )) {
+    event.preventDefault();
+    event.stopPropagation();
+    document.getElementById('canvasKeyboardStatus').textContent =
+      'Сначала нажмите Enter для выбора слоя или Escape для отмены.';
+  }
+});
+canvas.addEventListener('blur', () => clearKeyboardLayerBrowse());
+
 // Upload affordance has its own deliberately small hit target. The placeholder image
 // itself is selectable, but it must never open the file dialog from an arbitrary canvas click.
 function getProductUploadHintGeometry() {
@@ -7103,6 +7255,7 @@ function hitProductUploadHint(x, y) {
 
 canvas.addEventListener('mousedown',e=>{
   e.preventDefault();
+  clearKeyboardLayerBrowse();
   // Close inline text editor if open
   const _ed = document.getElementById('ftInlineEditor');
   if (_ed && _ed.style.display !== 'none') { _ed.blur(); }
@@ -7278,6 +7431,7 @@ canvas.addEventListener('mousedown',e=>{
 
 canvas.addEventListener('mousemove',e=>{
   e.preventDefault();
+  clearKeyboardLayerBrowse();
   const {x,y}=canvasXY(e);
   // Phase 7X.3B1: document-space coords for freeText operations
   const {x:dox, y:doy}=docXY(e);
@@ -7958,7 +8112,7 @@ document.addEventListener('keydown',e=>{
       pushUndo();
       const ft = S.freeTexts[S.selected];
       const newId = 'ft_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
-      S.freeTexts[newId] = {...JSON.parse(JSON.stringify(ft)), id: newId, x: ft.x + 24, y: ft.y + 24};
+      S.freeTexts[newId] = _slCopyFreeText(ft, newId);
       S.layerOrder.push(newId);
       S.selected = newId;
       syncFtProps(); render(); return;
@@ -8904,6 +9058,10 @@ document.getElementById('p2ShadowSlider').addEventListener('input',e=>{
     btn.addEventListener('click', () => showLibPanel(btn.dataset.panel));
   });
   showLibPanel('bg');
+  document.getElementById('headerSmartLayoutBtn').addEventListener('click', () => {
+    showLibPanel('bg');
+    document.getElementById('slHeadline').focus();
+  });
 })();
 
 // ── Onboarding ───────────────────────────────────────
@@ -8917,6 +9075,13 @@ document.getElementById('p2ShadowSlider').addEventListener('input',e=>{
       text: 'Starte mit einem Farbverlauf, Foto oder eigenem Bild als Hintergrund — im BG-Panel links.',
       target: () => document.querySelector('.lib-nav-btn[data-panel="bg"]'),
       cardPos: 'right'
+    },
+    {
+      icon: '✦',
+      title: 'Smart Layout nutzen',
+      text: 'Ordnet Produkt, Headline und Preis automatisch an. Über die Schaltfläche oben jederzeit erreichbar.',
+      target: () => document.getElementById('headerSmartLayoutBtn'),
+      cardPos: 'below-left'
     },
     {
       icon: '◯',
@@ -8975,7 +9140,7 @@ document.getElementById('p2ShadowSlider').addEventListener('input',e=>{
   function closeOverlay() {
     overlay.style.opacity = '0';
     setTimeout(() => { overlay.style.display = 'none'; overlay.style.opacity = ''; }, 320);
-    localStorage.setItem(KEY, '1');
+    safeLS.set(KEY, '1');
   }
 
   function renderStep() {
@@ -9061,7 +9226,7 @@ document.getElementById('p2ShadowSlider').addEventListener('input',e=>{
   });
   skipBtn.addEventListener('click', closeOverlay);
 
-  if (!localStorage.getItem(KEY)) showOverlay();
+  if (safeLS.get(KEY) !== '1') showOverlay();
 })();
 
 // ── Margin guide toggle ──────────────────────────────
@@ -9311,7 +9476,7 @@ const FALLBACK_FONT = '"TheSansB","Helvetica Neue",Arial,sans-serif';
 
 function rebuildFontSelect(selectName) {
   const sel = document.getElementById('fontSelect');
-  sel.innerHTML = '<option value="">── System ──</option>';
+  sel.innerHTML = '<option value="">Swisscom</option>';
   fontLib.forEach(f => {
     const opt = document.createElement('option');
     opt.value = f.name; opt.textContent = f.name;
@@ -9525,6 +9690,11 @@ function pushUndo() {
   updateUndoBtn();
 }
 
+function pushLayerOrderUndo() {
+  pushUndo();
+  undoStack[undoStack.length - 1].layerOrder = S.layerOrder.slice();
+}
+
 function applyUndo() {
   if (!undoStack.length) return;
   const snap = undoStack.pop();
@@ -9580,6 +9750,10 @@ function applyUndo() {
   S.bg     = snap.bg;
   S.freeTexts = snap.freeTexts || {};
   S.selected = null;
+  if (snap.layerOrder) {
+    S.layerOrder = snap.layerOrder;
+    rebuildLayerPanel();
+  }
   // Sync p1 sliders
   if (S.product) {
     document.getElementById('shadowSlider').value=S.product.shadow||0;
@@ -9905,9 +10079,9 @@ function canvasBoundsToScreen(b) {
 /** Move selected object one layer step forward (toward viewer). */
 function layerForward() {
   if (!S.selected) return;
-  pushUndo();
   const io = S.layerOrder.indexOf(S.selected);
   if (io >= 0 && io < S.layerOrder.length - 1) {
+    pushLayerOrderUndo();
     [S.layerOrder[io], S.layerOrder[io+1]] = [S.layerOrder[io+1], S.layerOrder[io]];
     rebuildLayerPanel(); render();
   }
@@ -9916,9 +10090,9 @@ function layerForward() {
 /** Move selected object one layer step backward (away from viewer). */
 function layerBackward() {
   if (!S.selected) return;
-  pushUndo();
   const io = S.layerOrder.indexOf(S.selected);
   if (io > 0) {
+    pushLayerOrderUndo();
     [S.layerOrder[io], S.layerOrder[io-1]] = [S.layerOrder[io-1], S.layerOrder[io]];
     rebuildLayerPanel(); render();
   }
@@ -9950,13 +10124,20 @@ function deleteSelectedObj() {
   updateUndoBtn();
 }
 
+function _slCopyFreeText(ft, id) {
+  const copy = {...JSON.parse(JSON.stringify(ft)), id, x:ft.x + 24, y:ft.y + 24};
+  delete copy._smartRole;
+  delete copy._smartLayoutText;
+  return copy;
+}
+
 /** Duplicate current free text (+24,+24 offset) — mirrors ftDupBtn / Ctrl+D logic. */
 function duplicateSelectedFt() {
   if (!S.selected?.startsWith('ft_') || !S.freeTexts?.[S.selected]) return;
   pushUndo();
   const ft = S.freeTexts[S.selected];
   const newId = 'ft_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
-  S.freeTexts[newId] = {...JSON.parse(JSON.stringify(ft)), id: newId, x: ft.x + 24, y: ft.y + 24};
+  S.freeTexts[newId] = _slCopyFreeText(ft, newId);
   S.layerOrder.push(newId);
   S.selected = newId;
   syncFtProps(); render();
@@ -10390,6 +10571,7 @@ function refreshAutoTextColors() {
 
 function render(forExport=false,ec=null,EW=0,EH=0) {
   if (!forExport) refreshAutoTextColors();
+  if (!forExport && _slDraftDirty) _slSyncDraft();
   // Sync context panel (memoized, guarded)
   try { if (typeof syncPropPanel==='function' && S._panelCtx!==S.selected){S._panelCtx=S.selected;syncPropPanel();} } catch(e){}
   const c=ec||ctx, W=ec?EW:CW, H=ec?EH:CH;
@@ -10815,7 +10997,8 @@ function render(forExport=false,ec=null,EW=0,EH=0) {
     c.restore();
   }
   // Phase 5A: hover ring for non-selected hovered objects
-  if (!forExport && hoverObj && hoverObj !== S.selected) drawHoverRing(c, hoverObj);
+  const hoverTarget = keyboardBrowseId || hoverObj;
+  if (!forExport && hoverTarget && hoverTarget !== S.selected) drawHoverRing(c, hoverTarget);
   // Phase 5C: multi-selection combined bounds overlay
   if (!forExport && multiSel.size >= 2) drawMultiSelBounds(c);
   if (!forExport&&S.selected) {
@@ -13373,12 +13556,9 @@ function _reflowLayoutForFt(ft) {
 function _slReflowInlineText(ft) {
   const meta = ft?._smartLayoutText;
   if (!meta?.attached || meta.role !== 'headline' || S.product?._smartLayout !== meta.layout) return false;
-  const support = Object.values(S.freeTexts || {}).find(item =>
-    item._smartLayoutText?.layout === meta.layout &&
-    item._smartLayoutText.role === 'supportingText' &&
-    item._smartLayoutText.attached
-  );
-  if (!support) return false;
+  if (_slManagedTextId('headline') !== ft.id) return false;
+  const support = S.freeTexts?.[_slManagedTextId('supportingText')];
+  if (!support?._smartLayoutText?.attached) return false;
   const gap = Math.max(8, Math.round((ft.fontSize || 16) * 0.35 * DW / Math.max(1, CW)));
   support.y = Math.round(ft.y + _layoutTextHeightDoc(ft) + gap);
   return true;
@@ -15234,6 +15414,7 @@ function _slRecordHeroBaseline(meta) {
   const snapshot = { version:1, headId:meta.headId, supportId:meta.supportId || null,
                      hasBadge:!!meta.hasBadge, headline:head ? head.text : meta.headline };
   S.product._heroSnapshot = snapshot;
+  S.product._smartTextIds = { headline:snapshot.headId, supportingText:snapshot.supportId };
   snapshot.signature = _slHeroSignature(snapshot);
 }
 
@@ -15384,6 +15565,16 @@ function _slReflowHero(intent) {
 
 let _slLayout = 'hero';
 
+function _slManagedTextId(role) {
+  const layout = S.product?._smartLayout;
+  if (!layout) return null;
+  const ids = S.product._smartTextIds || (layout === 'hero' && S.product._heroSnapshot
+    ? {headline:S.product._heroSnapshot.headId, supportingText:S.product._heroSnapshot.supportId} : null);
+  if (ids) return ids[role] && S.freeTexts?.[ids[role]]?._smartRole === role ? ids[role] : null;
+  return Object.keys(S.freeTexts || {}).find(id => S.freeTexts[id]._smartRole === role &&
+    (!S.freeTexts[id]._smartLayoutText || S.freeTexts[id]._smartLayoutText.layout === layout)) || null;
+}
+
 async function smartLayoutApply() {
   const btn = document.getElementById('slApply');
   const headline = (document.getElementById('slHeadline').value || '').trim();
@@ -15416,14 +15607,19 @@ async function smartLayoutApply() {
     const plan = _slPlanInDocumentSpace(_slLayout, prod, { headline, support, price });   // viewport-independent
 
     // 3) Explicit confirmation for anything that will be replaced or left as-is.
-    const texts = Object.values(S.freeTexts || {});
+    const texts = S.freeTexts || {};
+    const oldHeadId = _slManagedTextId('headline');
+    const oldSupportId = _slManagedTextId('supportingText');
+    const managedIds = [oldHeadId, oldSupportId].filter(Boolean);
+    const extraTextIds = Object.keys(texts).filter(id => !managedIds.includes(id));
     const lines = [];
     if (file && S.product && !S.product.isPlaceholder) lines.push('• Das bisherige Produktbild wird durch das neue ersetzt.');
     else lines.push('• Das Produkt wird neu angeordnet.');
-    if (texts.length) lines.push('• ' + texts.length + ' vorhandene' + (texts.length === 1 ? 'r Textblock wird' : ' Textblöcke werden') + ' durch Headline' + (support ? ' und Zusatztext' : '') + ' ersetzt.');
+    if (managedIds.length) lines.push('• Die Smart-Layout-Headline und der zugehörige Zusatztext werden neu angeordnet bzw. ersetzt.');
     if (price && S.badge && !S.badge.priceMode) lines.push('• Das vorhandene Badge wird durch das Preis-Badge ersetzt.');
     else if (price && S.badge?.priceMode) lines.push('• Das vorhandene Preis-Badge wird aktualisiert und neu angeordnet.');
     const untouched = [];
+    if (extraTextIds.length) untouched.push(extraTextIds.length === 1 ? '1 zusätzlicher Textblock' : extraTextIds.length + ' zusätzliche Textblöcke');
     if (S.product2) untouched.push('2. Bild'); if (S.badge2) untouched.push('Badge 2'); if (S.label) untouched.push('Label');
     if (S.aiLabel) untouched.push('AI-Label'); if ((S.extraBadges || []).some(Boolean)) untouched.push('weitere Badges');
     if (!price && S.badge) untouched.push('vorhandenes Badge');
@@ -15441,7 +15637,7 @@ async function smartLayoutApply() {
       if (iU >= 0 && !xbs.some((b, i) => b && i !== panelIdx)) untouched.splice(iU, 1);
     }
     if (untouched.length) lines.push('• Unverändert bleiben: ' + untouched.join(', ') + ' (kann überlappen).');
-    const destructive = texts.length || (price && S.badge && !S.badge.priceMode) || (file && S.product && !S.product.isPlaceholder) || untouched.length || bgChange || panelIdx >= 0;
+    const destructive = managedIds.length || (price && S.badge && !S.badge.priceMode) || (file && S.product && !S.product.isPlaceholder) || untouched.length || bgChange || panelIdx >= 0;
     if (destructive && !confirm('Smart Layout „' + SMART_LAYOUT_LABELS[_slLayout] + '“ anwenden?\n\n' + lines.join('\n') + '\n\nMit „Rückgängig“ lässt sich alles in einem Schritt zurücknehmen.')) {
       _slStatus('Abgebrochen – die Komposition ist unverändert.', '');
       return;
@@ -15475,8 +15671,17 @@ async function smartLayoutApply() {
           glow:prev?.glow || {enabled:false,opacity:0.70,radius:0.04,colorA:'#F20505',colorB:'#0445C8',colorC:'#1FB9FF'}
         };
       }
-      S.freeTexts = {};
-      plan.fts.forEach(ft => { S.freeTexts[ft.id] = ft; });
+      if (!S.freeTexts) S.freeTexts = {};
+      if (oldSupportId && !plan.fts.some(ft => ft._smartRole === 'supportingText')) delete S.freeTexts[oldSupportId];
+      plan.fts.forEach(ft => {
+        const id = ft._smartRole === 'headline' ? oldHeadId : oldSupportId;
+        if (id) ft.id = id;
+        S.freeTexts[ft.id] = ft;
+      });
+      S.product._smartTextIds = {
+        headline:plan.fts.find(ft => ft._smartRole === 'headline')?.id || null,
+        supportingText:plan.fts.find(ft => ft._smartRole === 'supportingText')?.id || null
+      };
       // Type and Product: light background, optional brand panel (ordinary frame object, freely editable).
       let panelSlot = null;
       if (plan.background === 'light') {
@@ -15504,8 +15709,9 @@ async function smartLayoutApply() {
         if (tog) tog.classList.remove('on'); if (ctrl) ctrl.style.display = 'none';
         if (typeof rebuildBgGrid === 'function') rebuildBgGrid();
       }
-      const others = (S.layerOrder || []).filter(id => !id.startsWith('ft_') && id !== 'product' && id !== 'badge' && id !== panelSlot);
-      S.layerOrder = [...(panelSlot ? [panelSlot] : []), 'product', ...others, ...(S.badge ? ['badge'] : []), ...plan.fts.map(f => f.id)];
+      const newTextIds = plan.fts.map(ft => ft.id);
+      const others = (S.layerOrder || []).filter(id => !managedIds.includes(id) && id !== 'product' && id !== 'badge' && id !== panelSlot);
+      S.layerOrder = [...(panelSlot ? [panelSlot] : []), 'product', ...others, ...(S.badge ? ['badge'] : []), ...newTextIds];
       S.layoutStyle = null;                       // no declarative reflow afterwards
       document.querySelectorAll('.layout-style-card').forEach(el => el.classList.remove('active'));
       S.selected = plan.badge ? 'badge' : null; multiSel.clear();
@@ -15518,6 +15724,8 @@ async function smartLayoutApply() {
       throw commitErr;
     }
     document.getElementById('slProductFile').value = '';
+    _slDraftDirty.clear();
+    _slSyncDraft();
     _slSyncProductName();
     let done = 'Smart Layout „' + SMART_LAYOUT_LABELS[_slLayout] + '“ angewendet.';
     const stEl = document.getElementById('slStatus');
@@ -15525,6 +15733,7 @@ async function smartLayoutApply() {
       done += ' Komposition: ' + plan.heroDecision.label + '.';
       if (stEl) stEl.dataset.heroDecision = JSON.stringify(plan.heroDecision);   // diagnostic (DOM only)
     } else if (stEl) delete stEl.dataset.heroDecision;
+    if (extraTextIds.length) plan.warnings.push('Zusätzliche Textblöcke bleiben unverändert und können überlappen.');
     if (plan.warnings.length) _slStatus(done + ' ' + plan.warnings.join(' '), 'warn');
     else _slStatus(done + ' Alle Elemente sind frei bearbeitbar.', 'ok');
     _slHeroContrastOffer();
@@ -15543,22 +15752,39 @@ function _slSyncProductName() {
   const el = document.getElementById('slProductName');
   if (!el) return;
   el.textContent = f ? f.name : (S.product && !S.product.isPlaceholder && S.product.img ? 'Vorhandenes Produkt wird verwendet' : 'Noch kein Produkt – bitte Bild wählen');
+  const btn = document.getElementById('slProductBtn');
+  if (btn) btn.textContent = f || (S.product && !S.product.isPlaceholder && S.product.img) ? 'Bild ersetzen …' : 'Bild wählen …';
 }
-// Prefill from the current document (only empty fields), so re-applying is quick.
-function _slPrefill() {
-  const h = document.getElementById('slHeadline'), s = document.getElementById('slSupport'), p = document.getElementById('slPrice');
-  const fts = Object.values(S.freeTexts || {});
-  if (h && !h.value) { const ft = fts.find(f => f._smartRole === 'headline'); if (ft) h.value = ft.text; }
-  if (s && !s.value) { const ft = fts.find(f => f._smartRole === 'supportingText'); if (ft) s.value = ft.text; }
-  if (p && !p.value && S.badge?.priceMode && S.badge.text1) {
-    p.value = S.badge.text1;
-    const k = document.getElementById('slPriceKind'); if (k && S.badge.priceKind) k.value = S.badge.priceKind;
+// Form edits remain a draft until applied; untouched fields follow the document.
+var _slDraftDirty;
+function _slSyncDraft() {
+  const head = S.freeTexts?.[_slManagedTextId('headline')];
+  const support = S.freeTexts?.[_slManagedTextId('supportingText')];
+  const fields = [
+    ['slHeadline', head?.text],
+    ['slSupport', head ? (support?.text || '') : undefined],
+    ['slPrice', S.badge?.priceMode ? S.badge.text1 : undefined],
+    ['slPriceKind', S.badge?.priceMode ? S.badge.priceKind : undefined]
+  ];
+  for (const [id, value] of fields) {
+    if (value !== undefined && !_slDraftDirty.has(id)) {
+      const field = document.getElementById(id);
+      if (field && field.value !== String(value)) field.value = value;
+    }
   }
+}
+function _slPrefill() {
+  _slSyncDraft();
   _slSyncProductName();
 }
 (function initSmartLayoutUI() {
   const cards = document.querySelectorAll('.sl-card');
   if (!cards.length) return;
+  _slDraftDirty = new Set();
+  ['slHeadline', 'slSupport', 'slPrice', 'slPriceKind'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => _slDraftDirty.add(id));
+    document.getElementById(id).addEventListener('change', () => _slDraftDirty.add(id));
+  });
   cards.forEach(card => card.addEventListener('click', () => {
     _slLayout = card.dataset.sl;
     cards.forEach(c => { const on = c === card; c.classList.toggle('active', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); });
@@ -15576,6 +15802,7 @@ function _slPrefill() {
       _slStatus('Die Smart-Layout-Headline fehlt. Bitte Smart Layout erneut anwenden.', 'warn');
       return;
     }
+    if (_slDraftDirty.size && !confirm('Nicht angewendete Eingaben im Smart Layout durch die aktuellen Werte der Komposition ersetzen?')) return;
     _slLayout = meta.layout;
     document.getElementById('slHeadline').value = head.text || '';
     document.getElementById('slSupport').value = texts.find(ft => ft._smartRole === 'supportingText')?.text || '';
@@ -15745,9 +15972,9 @@ window.__composerRestore = Object.freeze({
 </script>
 
 <!-- ── Export Modal ── -->
-<div id="exportModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);align-items:center;justify-content:center;">
-  <div style="background:#1a1a1a;border:1px solid #333;border-radius:14px;padding:22px 24px;min-width:280px;box-shadow:0 12px 40px rgba(0,0,0,.7);">
-    <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:16px;letter-spacing:.3px;">Bild exportieren</div>
+<div id="exportModal" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);align-items:center;justify-content:center;">
+  <div role="dialog" aria-modal="true" aria-labelledby="exportModalTitle" tabindex="-1" style="background:#1a1a1a;border:1px solid #333;border-radius:14px;padding:22px 24px;min-width:280px;box-shadow:0 12px 40px rgba(0,0,0,.7);">
+    <div id="exportModalTitle" style="font-size:14px;font-weight:700;color:#fff;margin-bottom:16px;letter-spacing:.3px;">Bild exportieren</div>
     <div id="exportRibbonOverflow" role="status" hidden style="color:#ffce77;font-size:12px;margin-bottom:12px;">Ein Ribbon-Text passt nicht vollständig. Bitte den Ribbon vergrößern oder den Text kürzen.</div>
     <!-- Format -->
     <div style="font-size:10px;color:#888;font-weight:700;letter-spacing:.5px;margin-bottom:6px;">FORMAT</div>
@@ -15772,14 +15999,9 @@ window.__composerRestore = Object.freeze({
       <option value="2000">2000 px (Gross)</option>
       <option value="3000">3000 px (Druck)</option>
     </select>
-    <div id="motionExportInfo" style="font-size:10px;color:#8d9aa5;line-height:1.35;margin:-10px 0 10px;min-height:14px;"></div>
-    <button id="exportMotionFrameBtn" type="button"
-      style="width:100%;padding:8px 10px;margin:0 0 16px;border-radius:8px;border:1px solid #3a4650;background:#151b20;color:#dce5eb;font-size:11px;font-weight:700;cursor:pointer;">PNG · aktueller Motion Frame</button>
-    <button id="exportMotionRawFrameBtn" type="button"
-      style="width:100%;padding:8px 10px;margin:-8px 0 16px;border-radius:8px;border:1px solid #303a43;background:#11171c;color:#9fb0bc;font-size:11px;font-weight:700;cursor:pointer;">PNG · Original-Frame prüfen</button>
     <!-- Buttons -->
     <div style="display:flex;gap:8px;">
-      <button onclick="document.getElementById('exportModal').style.display='none';"
+      <button id="cancelExportBtn" type="button"
         style="flex:1;padding:9px;border-radius:8px;border:1px solid #333;background:transparent;color:#888;font-size:12px;font-weight:700;cursor:pointer;">Abbrechen</button>
       <button id="exportBtn"
         style="flex:2;padding:9px;border-radius:8px;border:none;background:linear-gradient(135deg,#E4003A,#b8002a);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">↓ Herunterladen</button>
@@ -15814,7 +16036,7 @@ window.__composerRestore = Object.freeze({
     const m=window.__motionPoc;stopTick();
     if(m.video){m.video.pause();m.video.removeAttribute('src');m.video.load();}
     if(m.url)URL.revokeObjectURL(m.url); (m.frameUrls||[]).forEach(u=>URL.revokeObjectURL(u));
-    window.__motionPoc=fresh(); upload.value='';controls.classList.remove('on');status.textContent='Noch keine Animation geladen.';redraw();
+    window.__motionPoc=fresh(); upload.value='';controls.classList.remove('on');document.getElementById('exportMotionRawFrameBtn').hidden=true;status.textContent='Noch keine Animation geladen.';redraw();
   }
   // Expose cleanup so the global Reset can perform a real full reset.
   window.__clearMotionPoc = clearMotion;
@@ -15841,6 +16063,7 @@ window.__composerRestore = Object.freeze({
       if(i%8===0)await new Promise(r=>setTimeout(r,0));
     }
     m.frameIndex=0;m.frameImage=m.frames[0];m.ready=true;m.playing=true;controls.classList.add('on');
+    document.getElementById('exportMotionRawFrameBtn').hidden=false;
     const first=m.frames[0];status.innerHTML=`<b>${f.name.replace(/[<>]/g,'')}</b><br>${m.frames.length} PNG Frames · ${first.naturalWidth} × ${first.naturalHeight} · ${(f.size/1024/1024).toFixed(1)} MB<br><span style="color:#65d18a">✓ Image Strip · RGBA Master</span>`;
     redraw();startTick();
   }
@@ -15881,6 +16104,7 @@ window.__composerRestore = Object.freeze({
       clearMotion();const m=window.__motionPoc;
       Object.assign(m,{type:'strip',name:'Smooth Loop',fps:count/(total/1000),frames:generated,frameIndex:0,frameImage:generated[0],ready:true,playing:true,lastTick:0,smoothLoop:{transitionMs,holdMs}});
       loop.checked=true;controls.classList.add('on');
+      document.getElementById('exportMotionRawFrameBtn').hidden=false;
       status.textContent=`Smooth Loop · ${W} × ${H} · ${count} Frames · ${(total/1000).toFixed(1)} s`;
       smoothStatus.textContent='✓ Preview bereit.';redraw();startTick();
     }catch(e){smoothStatus.textContent='⚠ '+e.message;console.error('[Smooth Loop]',e);}
@@ -15890,6 +16114,7 @@ window.__composerRestore = Object.freeze({
     const url=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.loop=loop.checked;v.preload='auto';v.src=url;
     Object.assign(window.__motionPoc,{type:'video',video:v,url,ready:false,name:f.name});status.textContent='Animation wird geladen …';
     v.addEventListener('loadeddata',()=>{const m=window.__motionPoc;m.ready=true;const dur=isFinite(v.duration)?v.duration.toFixed(1)+' s':'–',safe=f.name.replace(/[<>]/g,'');controls.classList.add('on');
+      document.getElementById('exportMotionRawFrameBtn').hidden=true;
       let alphaLine='<span style="color:#9fb0bc">Alpha wird geprüft …</span>';
       try{const tc=document.createElement('canvas');tc.width=v.videoWidth;tc.height=v.videoHeight;const tx=tc.getContext('2d',{alpha:true,willReadFrequently:true});tx.clearRect(0,0,tc.width,tc.height);tx.drawImage(v,0,0);const d=tx.getImageData(0,0,tc.width,tc.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<255)n++;alphaLine=n?`<span style="color:#65d18a">✓ Alpha erkannt · ${(n/(d.length/4)*100).toFixed(1)}% nicht-opake Pixel</span>`:'<span style="color:#ffb25c">⚠ Kein Alpha erkannt</span>';}catch(e){}
       status.innerHTML=`<b>${safe}</b><br>${v.videoWidth} × ${v.videoHeight} · ${dur} · ${(f.size/1024/1024).toFixed(1)} MB<br>${alphaLine}`;redraw();v.play().then(startTick).catch(()=>{});
