@@ -454,6 +454,16 @@ input[type="range"]::-moz-range-thumb { width:15px; height:15px; border-radius:5
       .sl-status { font-size: var(--font-xs, 11px); line-height: 1.45; margin: 0; min-height: 0; }
       .sl-status:empty { display: none; }
       .sl-status.ok { color: var(--accent); } .sl-status.warn { color: #b26a00; } .sl-status.err { color: var(--danger-action); }
+      .batch-preview-dialog { box-sizing:border-box; width:min(1200px,96vw); height:90vh; max-width:none; max-height:none; margin:auto; padding:16px; border:1px solid #657687; border-radius:12px; background:#17212b; color:#fff; }
+      .batch-preview-dialog[open] { display:flex; flex-direction:column; gap:10px; }
+      .batch-preview-dialog::backdrop { background:rgba(0,0,0,.8); }
+      .isp-btn-secondary.batch-preview-open[hidden] { display:none; }
+      .batch-preview-header, .batch-preview-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+      .batch-preview-header h2 { flex:1; margin:0; font-size:16px; }
+      .batch-preview-dialog .batch-preview-button { width:auto; min-width:36px; padding:7px 12px; }
+      .batch-preview-surface { flex:1; min-height:0; overflow:auto; border:1px solid #8997a5; border-radius:5px; background:#eef1f4; }
+      .batch-preview-stage { display:grid; place-items:center; width:max-content; height:max-content; min-width:100%; min-height:100%; }
+      .batch-preview-stage img { display:block; max-width:none; height:auto; box-shadow:0 1px 5px rgba(0,0,0,.3); }
       .layout-style-label {
         font-size: var(--font-sm); font-weight: 600; letter-spacing: .3px; color: var(--text-secondary);
         text-align: center; margin-top: 5px; padding: 0 4px; white-space: nowrap;
@@ -12731,21 +12741,26 @@ S.exportFmt = S.exportFmt || 'png';
 
   function collectText() {
     const result = [];
+    let textNumber = 0, badgeNumber = 0;
+    const names = {text1:'Haupttext', text2:'Zusatztext', streichpreis:'Streichpreis'};
     for (const id of S.layerOrder || []) {
       let obj, label, props;
       if (id.startsWith('ft_')) {
-        obj = S.freeTexts?.[id]; label = 'Textblock ' + id; props = ['text'];
+        obj = S.freeTexts?.[id]; textNumber++;
+        label = obj?._smartRole === 'headline' ? 'Headline' : obj?._smartRole === 'supportingText' ? 'Zusatztext' : 'Textblock ' + textNumber;
+        props = ['text'];
       } else if (id === 'label') {
         obj = S.label; label = 'Label'; props = ['text1', 'text2'];
       } else if (id === 'aiLabel') {
         obj = S.aiLabel; label = 'AI-Label'; props = ['text1', 'text2'];
       } else if (id === 'badge' || id === 'badge2' || id.startsWith('xbadge_')) {
-        obj = getBadgeBySlot(id); label = 'Badge ' + id; props = ['text1', 'text2', 'streichpreis'];
+        obj = getBadgeBySlot(id); label = 'Badge'; props = ['text1', 'text2', 'streichpreis'];
       }
       if (!obj || !props) continue;
+      if (label === 'Badge' && props.some(prop => typeof obj[prop] === 'string' && obj[prop] !== '')) label += ' ' + (++badgeNumber);
       for (const prop of props) {
         if (typeof obj[prop] === 'string' && obj[prop] !== '') {
-          result.push({id, prop, label:label + ' · ' + prop, text:obj[prop]});
+          result.push({id, prop, label:prop === 'text' ? label : label + ' · ' + names[prop], text:obj[prop]});
         }
       }
     }
@@ -12857,9 +12872,12 @@ S.exportFmt = S.exportFmt || 'png';
         version.values[index] = input.value;
         version.verified = false;
         version.preview = null;
+        version.zoom = 100;
         confirm.checked = false;
         confirm.disabled = true;
         preview.removeAttribute('src');
+        previewBox.hidden = true;
+        openPreview.hidden = true;
         warning.textContent = 'Text geändert. Bitte Vorschau erneut erstellen.';
       });
       label.append(title, input);
@@ -12869,10 +12887,108 @@ S.exportFmt = S.exportFmt || 'png';
     previewButton.type = 'button';
     previewButton.className = 'isp-btn-secondary';
     previewButton.textContent = 'Vorschau erstellen';
+    const previewBox = document.createElement('div');
+    previewBox.style.cssText = 'background:#eef1f4;border:1px solid #8997a5;border-radius:5px;margin:8px 0;text-align:center;';
+    previewBox.hidden = !version.preview;
     const preview = document.createElement('img');
     preview.alt = 'Exportvorschau ' + lang;
-    preview.style.cssText = 'display:block;max-width:100%;max-height:220px;margin:8px 0;';
+    preview.style.cssText = 'display:block;width:auto;max-width:100%;max-height:180px;margin:auto;';
     if (version.preview) preview.src = version.preview;
+    previewBox.append(preview);
+    const openPreview = document.createElement('button');
+    openPreview.type = 'button';
+    openPreview.className = 'isp-btn-secondary batch-preview-open';
+    openPreview.textContent = 'Vorschau gross öffnen';
+    openPreview.setAttribute('aria-label', 'Vorschau ' + lang + ' gross öffnen');
+    openPreview.hidden = !version.preview;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'batch-preview-dialog';
+    dialog.setAttribute('aria-label', 'Grosse Vorschau ' + lang);
+    const header = document.createElement('div');
+    header.className = 'batch-preview-header';
+    const dialogTitle = document.createElement('h2');
+    dialogTitle.textContent = 'Vorschau · ' + lang;
+    const closePreview = document.createElement('button');
+    closePreview.type = 'button';
+    closePreview.className = 'isp-btn-secondary batch-preview-button';
+    closePreview.textContent = 'Zurück zu den Texten';
+    header.append(dialogTitle, closePreview);
+    const zoomControls = document.createElement('div');
+    zoomControls.className = 'batch-preview-toolbar';
+    const zoomOut = document.createElement('button');
+    zoomOut.type = 'button';
+    zoomOut.className = 'isp-btn-secondary batch-preview-button';
+    zoomOut.setAttribute('aria-label', 'Vorschau ' + lang + ' verkleinern');
+    zoomOut.textContent = '−';
+    const zoomValue = document.createElement('span');
+    zoomValue.setAttribute('aria-live', 'polite');
+    zoomValue.style.cssText = 'display:inline-block;min-width:55px;text-align:center;';
+    const zoomIn = document.createElement('button');
+    zoomIn.type = 'button';
+    zoomIn.className = 'isp-btn-secondary batch-preview-button';
+    zoomIn.setAttribute('aria-label', 'Vorschau ' + lang + ' vergrössern');
+    zoomIn.textContent = '+';
+    const fit = document.createElement('button');
+    fit.type = 'button';
+    fit.className = 'isp-btn-secondary batch-preview-button';
+    fit.textContent = 'Ganzes Bild';
+    const zoomHint = document.createElement('span');
+    zoomHint.textContent = 'Bei Vergrösserung im Bildbereich scrollen.';
+    zoomHint.style.cssText = 'font-size:12px;color:#cbd5df;';
+    zoomControls.append(fit, zoomOut, zoomValue, zoomIn, zoomHint);
+    const previewViewport = document.createElement('div');
+    previewViewport.className = 'batch-preview-surface';
+    previewViewport.setAttribute('role', 'region');
+    previewViewport.setAttribute('aria-label', 'Vorschau ' + lang);
+    previewViewport.tabIndex = 0;
+    const stage = document.createElement('div');
+    stage.className = 'batch-preview-stage';
+    const largeImage = document.createElement('img');
+    largeImage.alt = 'Grosse Exportvorschau ' + lang;
+    stage.append(largeImage);
+    previewViewport.append(stage);
+    dialog.append(header, zoomControls, previewViewport);
+    let resizeObserver;
+    function updateZoom() {
+      const zoom = version.zoom || 100;
+      if (largeImage.naturalWidth && previewViewport.clientWidth && previewViewport.clientHeight) {
+        const fitScale = Math.min(previewViewport.clientWidth / largeImage.naturalWidth,
+          previewViewport.clientHeight / largeImage.naturalHeight);
+        largeImage.style.width = Math.floor(largeImage.naturalWidth * fitScale * zoom / 100) + 'px';
+      }
+      zoomValue.textContent = zoom + '%';
+      zoomOut.disabled = zoom <= 100;
+      zoomIn.disabled = zoom >= 300;
+    }
+    openPreview.addEventListener('click', () => {
+      version.zoom = 100;
+      largeImage.src = version.preview;
+      dialog.showModal();
+      resizeObserver = new ResizeObserver(updateZoom);
+      resizeObserver.observe(previewViewport);
+      updateZoom();
+      closePreview.focus();
+    });
+    largeImage.addEventListener('load', updateZoom);
+    closePreview.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      resizeObserver?.disconnect();
+      if (openPreview.isConnected) openPreview.focus();
+    });
+    dialog.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dialog.close(); }
+      else if (e.key === 'Tab') {
+        e.stopPropagation();
+        const focusable = [...dialog.querySelectorAll('button:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+          .filter(el => el.getClientRects().length);
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    fit.addEventListener('click', () => { version.zoom = 100; updateZoom(); previewViewport.scrollTo(0, 0); });
+    zoomOut.addEventListener('click', () => { version.zoom = Math.max(100, (version.zoom || 100) - 50); updateZoom(); });
+    zoomIn.addEventListener('click', () => { version.zoom = Math.min(300, (version.zoom || 100) + 50); updateZoom(); });
     const warning = document.createElement('p');
     warning.style.cssText = 'font-size:12px;line-height:1.4;color:#ffce77;';
     warning.textContent = version.warning;
@@ -12892,13 +13008,19 @@ S.exportFmt = S.exportFmt || 'png';
         if (!(await waitForFontsBeforeExport())) throw new Error('Schriften sind nicht bereit.');
         if (signature() !== source.signature) throw new Error('Die Komposition wurde geändert. Bitte Export neu öffnen.');
         const canvas = document.createElement('canvas');
-        canvas.width = 480; canvas.height = Math.max(1, Math.round(480 * CH / CW));
+        const dimensions = getCanvasExportDimensions() || {w:CW, h:CH};
+        const previewScale = 1600 / Math.max(dimensions.w, dimensions.h);
+        canvas.width = Math.max(1, Math.round(dimensions.w * previewScale));
+        canvas.height = Math.max(1, Math.round(dimensions.h * previewScale));
         const warnings = renderVersion(lang, version.values, canvas);
         version.preview = canvas.toDataURL('image/png');
+        version.zoom = 100;
         version.verified = false;
         version.warning = (warnings.length ? warnings.join(' ') + ' ' : '') +
           'Bitte alle Texte und die Platzierung in der Vorschau prüfen; nicht jeder Überlauf wird automatisch erkannt.';
         preview.src = version.preview;
+        previewBox.hidden = false;
+        openPreview.hidden = false;
         warning.textContent = version.warning;
         confirm.checked = false;
         confirm.disabled = false;
@@ -12907,7 +13029,7 @@ S.exportFmt = S.exportFmt || 'png';
         status.textContent = 'Vorschau fehlgeschlagen: ' + error.message;
       }
     });
-    section.append(previewButton, preview, warning, confirmLabel);
+    section.append(previewButton, previewBox, openPreview, warning, confirmLabel, dialog);
     return section;
   }
 
