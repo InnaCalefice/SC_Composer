@@ -812,13 +812,6 @@ input[type="range"]::-webkit-slider-thumb:hover { box-shadow: 0 0 0 3px var(--in
 #ribbonTypography[open] > summary::after, #customRibbonShape[open] > summary::after { content:'▾'; }
 
 
-/* ── Motion PoC ───────────────────────────────────────────── */
-.motion-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:112px;border:1.5px dashed #66717b;border-radius:10px;background:#222a31;color:#dce3e8;cursor:pointer;text-align:center;padding:14px;transition:.15s}
-.motion-drop:hover{background:#28323a;border-color:#8b98a3}
-.motion-drop strong{font-size:14px}.motion-drop span{font-size:12px;color:#aeb9c1;line-height:1.35}
-.motion-status{margin-top:10px;padding:9px 10px;border-radius:8px;background:#1f262c;font-size:12px;color:#b9c4cb;line-height:1.4}
-.motion-controls{display:none;margin-top:12px}.motion-controls.on{display:block}
-.motion-row{display:flex;gap:6px;margin-top:8px}.motion-row button{flex:1}
 </style>
 <script id="composer-theme-early-init">try {document.documentElement.setAttribute('data-ui-theme',localStorage.getItem('sc-composer-ui-theme-v1')==='dark'?'dark':'light');} catch (_) {document.documentElement.setAttribute('data-ui-theme','light');}</script>
 <style id="light-onboarding-contrast-v5">
@@ -975,11 +968,6 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
         <svg class="nav-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l1.8 5.4H17l-4.5 3.3 1.7 5.3L10 14l-4.2 3 1.7-5.3L3 8.4h5.2z"/></svg>
         <span class="nav-label">Icons</span>
         <span class="nav-tip">Icons</span>
-      </button>
-      <button class="lib-nav-btn" data-panel="motion">
-        <svg class="nav-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="M8 7.2l5 2.8-5 2.8z" fill="currentColor" stroke="none"/></svg>
-        <span class="nav-label">Motion</span>
-        <span class="nav-tip">Motion PoC</span>
       </button>
       <button class="lib-nav-btn" data-panel="ai">
         <svg class="nav-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4l1.2 3.6H15l-3 2.2 1.1 3.6L10 11.2l-3.1 2.2 1.1-3.6-3-2.2h3.8z"/><circle cx="10" cy="10" r="8" stroke-opacity=".3"/></svg>
@@ -1330,49 +1318,6 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       </div><!-- /elPanel-icons-inner -->
     </div><!-- /libPanel-icons -->
 
-    <!-- Motion PoC Panel -->
-    <div class="lib-panel hidden" id="libPanel-motion">
-      <div class="lib-label">Motion · PoC</div>
-      <label class="motion-drop" id="motionDrop">
-        <input id="motionUpload" type="file" accept="video/webm,video/mp4,.webm,.mp4,.mov,.zip,application/zip" hidden>
-        <strong>+ Motion laden</strong>
-        <span>Video für eine schnelle Vorschau (WebM empfohlen; MP4/MOV je nach Browser) oder ein Binkies Image Strip ZIP mit PNG-Frames.</span>
-      </label>
-      <div style="border:1px solid #47515c;border-radius:9px;padding:10px;margin:10px 0;font-size:12px">
-        <strong>Smooth Loop · 2 Frames (Beta)</strong>
-        <div style="margin-top:8px;margin-bottom:6px;color:#aeb9c1;line-height:1.4">Für eine Vorschau aus zwei Einzelbildern lade hier zwei PNG- oder JPG-Dateien mit gleichen Abmessungen hoch.</div>
-        <label for="smoothFrameA">Bild A (PNG/JPG)</label>
-        <input id="smoothFrameA" type="file" accept="image/png,image/jpeg" style="width:100%;margin:5px 0">
-        <label for="smoothFrameB">Bild B (PNG/JPG)</label>
-        <input id="smoothFrameB" type="file" accept="image/png,image/jpeg" style="width:100%;margin:5px 0">
-        <label>Übergang <span id="smoothTransitionValue">1.2 s</span></label>
-        <input id="smoothTransition" type="range" min="400" max="3000" step="100" value="1200" style="width:100%">
-        <label>Standzeit <span id="smoothHoldValue">0.5 s</span></label>
-        <input id="smoothHold" type="range" min="0" max="2000" step="100" value="500" style="width:100%">
-        <button id="smoothCreate" class="isp-btn-secondary" style="width:100%;margin-top:8px">↔ Smooth Loop erstellen</button>
-        <div id="smoothStatus" style="margin-top:6px;color:#a7bac9">Zwei Bilder auswählen.</div>
-      </div>
-      <div class="motion-status" id="motionStatus">Noch keine Animation geladen.</div>
-      <div class="motion-controls" id="motionControls">
-        <div class="insp-sub-label">Vorschau</div>
-        <div class="motion-row">
-          <button class="isp-btn-secondary" id="motionPlay">▶ Play</button>
-          <button class="isp-btn-secondary" id="motionPause">Ⅱ Pause</button>
-        </div>
-        <div style="display:flex;justify-content:space-between;margin-top:12px;margin-bottom:4px"><span class="insp-sub-label" style="margin:0">Größe</span><span id="motionScaleVal" style="font-size:12px;color:#8fb9ff;font-weight:700">80%</span></div>
-        <input type="range" id="motionScale" min="20" max="140" value="80" style="width:100%">
-        <label style="display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;color:#c8d1d7"><input type="checkbox" id="motionLoop" checked> Loop</label>
-        <details style="margin-top:12px;border-top:1px solid #303a43;padding-top:10px;">
-          <summary style="cursor:pointer;font-size:12px;font-weight:700;color:#c8d1d7;">Motion-Frame exportieren</summary>
-          <div id="motionExportInfo" role="status" style="font-size:11px;color:#8d9aa5;line-height:1.4;margin-top:8px;"></div>
-          <button id="exportMotionFrameBtn" type="button" class="isp-btn-secondary" style="width:100%;margin-top:8px;">PNG · aktueller Frame</button>
-          <button id="exportMotionRawFrameBtn" type="button" class="isp-btn-secondary" hidden style="width:100%;margin-top:6px;">PNG · Original-Frame</button>
-        </details>
-        <button class="isp-btn-secondary" id="motionRemove" style="width:100%;margin-top:12px;color:var(--danger-action);border-color:var(--danger-border)">✕ Motion entfernen</button>
-      </div>
-      <div class="motion-status" style="margin-top:12px"><b>Motion Sources</b><br>WebM = schnelle Vorschau · Image Strip ZIP = originale RGBA-Frames für Motion-Vorschau.</div>
-    </div><!-- /libPanel-motion -->
-
     <!-- AI Labels Panel -->
     <div class="lib-panel hidden" id="libPanel-ai">
       <div class="lib-label">✦ AI Labels <span class="cnc-tip" data-tip="Pflichtangabe bei KI-generierten Inhalten (Swisscom-Richtlinie). Platziere das Label sichtbar in einer Ecke des Bildes.">ℹ</span></div>
@@ -1701,7 +1646,8 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
         <div class="typo-font-note">Ändert die Grundschrift des ganzen Textblocks. Markierte Wörter können oben abweichend formatiert werden.</div>
         <div id="ribbonLineHeightRow" class="typo-lineheight-row"><div class="typo-slider-head"><span>Zeilenabstand</span><span id="ribbonLineHeightVal">100%</span></div><input id="ribbonLineHeight" type="range" min="80" max="140" step="1" value="100"></div>
       </div>
-      <div id="langBtns" class="typo-language-row"><span>Übersetzen</span><button class="hbtn" id="langDE" title="Deutsch">DE</button><button class="hbtn" id="langFR" title="Français">FR</button><button class="hbtn" id="langIT" title="Italiano">IT</button></div>
+      <div id="langBtns" class="typo-language-row"><span>Übersetzen</span><button class="hbtn" id="langDE" title="Deutsch" aria-describedby="translationHelp">DE</button><button class="hbtn" id="langFR" title="Français" aria-describedby="translationHelp">FR</button><button class="hbtn" id="langIT" title="Italiano" aria-describedby="translationHelp">IT</button></div>
+      <p class="typo-font-note" id="translationHelp">Übersetzt nur bekannte Begriffe im ausgewählten Badge. Andere Texte bleiben unverändert.</p>
       <div class="prop-row">
         <span class="prop-label">Farbe</span>
         <div class="color-row">
@@ -9041,7 +8987,7 @@ document.getElementById('p2ShadowSlider').addEventListener('input',e=>{
 
 // ── Icon Sidebar Navigation ──────────────────────────────────────────────
 (function(){
-  const PANELS = ['bg','badge','frame','icons','motion','ai'];
+  const PANELS = ['bg','badge','frame','icons','ai'];
   window.showLibPanel = function(name) {
     PANELS.forEach(p => {
       const el = document.getElementById('libPanel-' + p);
@@ -10591,49 +10537,6 @@ function render(forExport=false,ec=null,EW=0,EH=0) {
 
   drawBg(c,W,H,forExport);
 
-  // ── Motion PoC: alpha-safe transparent video layer above background ──
-  if ((!forExport || window.__motionExportActive) && window.__motionPoc && window.__motionPoc.ready && (window.__motionPoc.video || window.__motionPoc.frameImage)) {
-    const m=window.__motionPoc, v=m.video, src=m.frameImage||v;
-    const vw=m.frameImage?(src.naturalWidth||src.width||1):(v.videoWidth||1), vh=m.frameImage?(src.naturalHeight||src.height||1):(v.videoHeight||1);
-    const scale=(m.scale||80)/100;
-    const fit=Math.min(W/vw,H/vh)*scale;
-    const dw=vw*fit, dh=vh*fit;
-
-    c.save();
-    c.globalAlpha=1;
-    c.globalCompositeOperation='source-over';
-    c.filter='none';
-    c.shadowColor='rgba(0,0,0,0)';
-    c.imageSmoothingEnabled=true;
-    c.imageSmoothingQuality='high';
-
-    if (m.frameImage) {
-      // Image Strip is already the production RGBA master. Draw the original
-      // decoded PNG directly into the Composer/output canvas.
-      c.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);
-    } else {
-      // Video keeps the alpha-isolation canvas used by the VP9 diagnostic.
-      if (!m.frameCanvas || m.frameCanvas.width!==vw || m.frameCanvas.height!==vh) {
-        m.frameCanvas=document.createElement('canvas');
-        m.frameCanvas.width=vw; m.frameCanvas.height=vh;
-        m.frameCtx=m.frameCanvas.getContext('2d',{alpha:true,willReadFrequently:true});
-      }
-      const mc=m.frameCtx;
-      mc.save();
-      mc.setTransform(1,0,0,1,0,0);
-      mc.globalAlpha=1;
-      mc.globalCompositeOperation='copy';
-      mc.clearRect(0,0,vw,vh);
-      mc.globalCompositeOperation='source-over';
-      mc.imageSmoothingEnabled=true;
-      mc.imageSmoothingQuality='high';
-      mc.drawImage(src,0,0,vw,vh);
-      mc.restore();
-      c.drawImage(m.frameCanvas,(W-dw)/2,(H-dh)/2,dw,dh);
-    }
-    c.restore();
-  }
-
   // ── Swisscom Stripe (fixed: always above BG, below all elements) ──
   if (S.stripe) {
       const sh=Math.max(2,Math.round(H*.022*(S.stripeWidth??100)/100));
@@ -11441,8 +11344,8 @@ function drawPriceMode(c, b, cx, cy, r) {
     const mtY      = priceY + fsAbMt * 0.5 + Math.round(r * 0.04);
 
     // "ab" / "dès" / "da"
-    const abLabel  = b.lang==='fr' ? 'dès' : b.lang==='it' ? 'da' : 'ab';
-    const mtLabel2 = b.lang==='fr' ? 'par mois' : b.lang==='it' ? 'al mese' : 'pro Monat';
+    const abLabel  = b.lang==='fr' ? 'dès' : b.lang==='it' ? 'da' : b.lang==='en' ? 'from' : 'ab';
+    const mtLabel2 = b.lang==='fr' ? 'par mois' : b.lang==='it' ? 'al mese' : b.lang==='en' ? 'per month' : 'pro Monat';
     c.textAlign = 'center';
     const light = ribbonLightFontSpec();
     c.font = `${light.weight} ${fsLabel}px ${light.family}`;
@@ -11462,7 +11365,7 @@ function drawPriceMode(c, b, cx, cy, r) {
   } else {
     // ── Preis/Mt layout ──
     c.textAlign = 'left';
-    const mtLabel = b.lang==='fr' ? '/mois' : b.lang==='it' ? '/mese' : '/Mt';
+    const mtLabel = b.lang==='fr' ? '/mois' : b.lang==='it' ? '/mese' : b.lang==='en' ? '/month' : '/Mt';
     const mtIsLong = mtLabel !== '/Mt';
     const light = ribbonLightFontSpec();
     const mtWeight = light.weight;
@@ -12065,9 +11968,9 @@ function drawPillContent(c, b, cx, cy, r, hw, t1, t2) {
 
   // Measure & clamp text
   const organicLayout = isOrganic ? layoutOrganicText(c, b, t1, t2, r, maxTextW) : null;
-  if (organicLayout && c.canvas.id === 'mainCanvas') {
+  if (organicLayout) {
     organicTextOverflow.set(b, organicLayout.overflow);
-    if (targetBadge() === b) document.getElementById('ribbonTextOverflow').hidden = !organicLayout.overflow;
+    if (c.canvas.id === 'mainCanvas' && targetBadge() === b) document.getElementById('ribbonTextOverflow').hidden = !organicLayout.overflow;
   }
   const detailLines = !isOrganic && t2 ? [t2] : [];
   let textW = 0;
@@ -12816,51 +12719,298 @@ document.getElementById('expPng').addEventListener('click', () => { S.exportFmt 
 document.getElementById('expJpg').addEventListener('click', () => { S.exportFmt = 'jpg'; updateExportFormatUI(); });
 S.exportFmt = S.exportFmt || 'png';
 
-async function exportCurrentMotionFramePng(){
-  if (!(await waitForFontsBeforeExport())) throw new Error('Swisscom-Schriften nicht bereit.');
-  const m=window.__motionPoc;
-  if(!m||!m.ready||(!m.video && !(m.type==='strip'&&m.frames?.length))) throw new Error('Bitte zuerst eine Motion-Animation oder Image Strip laden.');
-  const info=document.getElementById('motionExportInfo');
-  const resValue=document.getElementById('exportRes').value;
-  const canvasDims=getCanvasExportDimensions();
-  let EW,EH;
-  if(resValue==='canvas'&&canvasDims){EW=canvasDims.w;EH=canvasDims.h;}
-  else if(S.format==='custom'){EW=S.customW||CW;EH=S.customH||CH;}
-  else {const res=+resValue;const f=FORMATS[S.format];EW=res;EH=Math.round(res*f.h/f.w);}
-  const ec=document.createElement('canvas');ec.width=EW;ec.height=EH;
-  const ex=ec.getContext('2d',{alpha:true});
-  const oldExportActive=window.__motionExportActive;
-  window.__motionExportActive=true;
-  try{
-    render(true,ex,EW,EH);
-    const blob=await new Promise((resolve,reject)=>ec.toBlob(b=>b?resolve(b):reject(new Error('PNG konnte nicht erstellt werden.')),'image/png'));
-    const produktRaw=(document.getElementById('produktName')?.value||'').trim();
-    const produkt=produktRaw?'-'+produktRaw.replace(/[^a-zA-Z0-9äöüÄÖÜß\-_.]/g,'-').replace(/-+/g,'-'):'';
-    const a=document.createElement('a'),url=URL.createObjectURL(blob);
-    a.href=url;a.download='motion-frame'+produkt+'-'+EW+'x'+EH+'.png';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    if(info){info.style.color='#65d18a';info.textContent=`✓ Motion Frame PNG · ${EW} × ${EH} · ${(blob.size/1024).toFixed(0)} KB`;}
-  } finally {window.__motionExportActive=oldExportActive;}
+// Batch exports render temporary copies of text objects and never commit them to the editor.
+{
+  const panel = document.getElementById('batchExport');
+  const languages = document.getElementById('batchLanguages');
+  const fields = document.getElementById('batchFields');
+  const status = document.getElementById('batchStatus');
+  const download = document.getElementById('batchDownload');
+  const versions = new Map();
+  let source = null;
+
+  function collectText() {
+    const result = [];
+    for (const id of S.layerOrder || []) {
+      let obj, label, props;
+      if (id.startsWith('ft_')) {
+        obj = S.freeTexts?.[id]; label = 'Textblock ' + id; props = ['text'];
+      } else if (id === 'label') {
+        obj = S.label; label = 'Label'; props = ['text1', 'text2'];
+      } else if (id === 'aiLabel') {
+        obj = S.aiLabel; label = 'AI-Label'; props = ['text1', 'text2'];
+      } else if (id === 'badge' || id === 'badge2' || id.startsWith('xbadge_')) {
+        obj = getBadgeBySlot(id); label = 'Badge ' + id; props = ['text1', 'text2', 'streichpreis'];
+      }
+      if (!obj || !props) continue;
+      for (const prop of props) {
+        if (typeof obj[prop] === 'string' && obj[prop] !== '') {
+          result.push({id, prop, label:label + ' · ' + prop, text:obj[prop]});
+        }
+      }
+    }
+    return result;
+  }
+
+  function signature() {
+    const keys = ['format','customW','customH','bg','product','product2','badge','badge2','extraBadges',
+      'aiLabel','label','layerOrder','stripe','bgStripe','bgSplit','bgFlipped','stripeY','stripeAngle',
+      'stripeWidth','fontName','activeFontName','freeTexts','layoutStyle'];
+    const state = {CW, CH, DW, DH};
+    for (const key of keys) state[key] = S[key];
+    const seen = new WeakSet();
+    return JSON.stringify(state, (key, value) => {
+      if (value instanceof HTMLImageElement) return {imageSrc:value.src};
+      if (value instanceof HTMLElement || value instanceof Event) return undefined;
+      if (value && typeof value === 'object') {
+        if (seen.has(value)) return '[shared]';
+        seen.add(value);
+      }
+      return value;
+    });
+  }
+
+  function selectedLanguages() {
+    return [...languages.querySelectorAll('input:checked')].map(input => input.value);
+  }
+
+  function getVersion(lang) {
+    if (!versions.has(lang)) {
+      const values = source.items.map(item => {
+        const isBadge = item.id === 'badge' || item.id === 'badge2' || item.id.startsWith('xbadge_');
+        return isBadge && item.prop !== 'streichpreis' && lang !== 'EN'
+          ? translateText(item.text, lang.toLowerCase()) : item.text;
+      });
+      versions.set(lang, {values, verified:false, preview:null, warning:''});
+    }
+    return versions.get(lang);
+  }
+
+  function cloneBadge(b, lang) {
+    if (!b) return b;
+    return {...b, richRuns:Array.isArray(b.richRuns) ? b.richRuns.map(r => ({...r})) : b.richRuns,
+      lang:lang.toLowerCase()};
+  }
+
+  function renderVersion(lang, values, canvas) {
+    const original = {badge:S.badge, badge2:S.badge2, extraBadges:S.extraBadges,
+      aiLabel:S.aiLabel, label:S.label, freeTexts:S.freeTexts};
+    S.badge = cloneBadge(original.badge, lang);
+    S.badge2 = cloneBadge(original.badge2, lang);
+    S.extraBadges = (original.extraBadges || []).map(b => cloneBadge(b, lang));
+    S.aiLabel = cloneBadge(original.aiLabel, lang);
+    S.label = original.label ? {...original.label} : original.label;
+    S.freeTexts = Object.fromEntries(Object.entries(original.freeTexts || {}).map(([id, ft]) => [id, {...ft}]));
+    try {
+      source.items.forEach((item, index) => {
+        const obj = item.id.startsWith('ft_') ? S.freeTexts[item.id]
+          : item.id === 'label' ? S.label : item.id === 'aiLabel' ? S.aiLabel : getBadgeBySlot(item.id);
+        if (!obj) throw new Error('Die Komposition wurde geändert. Bitte Export neu öffnen.');
+        if (item.prop === 'text1' && Array.isArray(obj.richRuns)) {
+          obj.richRuns = remapRibbonRuns(item.text, values[index], obj.richRuns);
+        }
+        if (item.prop === 'text' && obj.gradientRange) {
+          obj.gradientRange = remapFtGradientRange(item.text, values[index], obj.gradientRange);
+        }
+        obj[item.prop] = values[index];
+      });
+      const context = canvas.getContext('2d');
+      render(true, context, canvas.width, canvas.height);
+      const warnings = [];
+      if (allBadgeSlots().some(slot => {
+        const badge = getBadgeBySlot(slot);
+        return badge?.kind === 'organic' && organicTextOverflow.get(badge);
+      })) warnings.push('Ein Organic-Text passt nicht vollständig.');
+      const measure = document.createElement('canvas').getContext('2d');
+      for (const ft of Object.values(S.freeTexts || {})) {
+        const b = getFtBounds(ft, measure, 1, 1, CW / DW, CH / DH);
+        if (b.glyphX < 0 || b.y < 0 || b.glyphX + b.w > CW || b.y + b.h > CH) {
+          warnings.push('Ein Textblock liegt teilweise ausserhalb des Bildes.');
+          break;
+        }
+      }
+      return warnings;
+    } finally {
+      Object.assign(S, original);
+    }
+  }
+
+  function makeVersionUI(lang) {
+    const version = getVersion(lang);
+    const section = document.createElement('section');
+    section.style.cssText = 'border:1px solid #555;border-radius:8px;padding:10px;margin:10px 0;';
+    const heading = document.createElement('h3');
+    heading.textContent = lang;
+    heading.style.cssText = 'font-size:13px;margin:0 0 8px;';
+    section.append(heading);
+    source.items.forEach((item, index) => {
+      const label = document.createElement('label');
+      label.style.cssText = 'display:block;font-size:12px;margin:8px 0;';
+      const title = document.createElement('span');
+      title.textContent = item.label;
+      const input = document.createElement('textarea');
+      input.rows = 2;
+      input.value = version.values[index];
+      input.dataset.batchField = item.id + '.' + item.prop;
+      input.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:6px;color:#fff;background:#111;border:1px solid #666;border-radius:5px;';
+      input.addEventListener('input', () => {
+        version.values[index] = input.value;
+        version.verified = false;
+        version.preview = null;
+        confirm.checked = false;
+        confirm.disabled = true;
+        preview.removeAttribute('src');
+        warning.textContent = 'Text geändert. Bitte Vorschau erneut erstellen.';
+      });
+      label.append(title, input);
+      section.append(label);
+    });
+    const previewButton = document.createElement('button');
+    previewButton.type = 'button';
+    previewButton.className = 'isp-btn-secondary';
+    previewButton.textContent = 'Vorschau erstellen';
+    const preview = document.createElement('img');
+    preview.alt = 'Exportvorschau ' + lang;
+    preview.style.cssText = 'display:block;max-width:100%;max-height:220px;margin:8px 0;';
+    if (version.preview) preview.src = version.preview;
+    const warning = document.createElement('p');
+    warning.style.cssText = 'font-size:12px;line-height:1.4;color:#ffce77;';
+    warning.textContent = version.warning;
+    const confirmLabel = document.createElement('label');
+    confirmLabel.style.cssText = 'display:block;font-size:12px;';
+    const confirm = document.createElement('input');
+    confirm.type = 'checkbox';
+    confirm.checked = version.verified;
+    confirm.disabled = !version.preview;
+    confirm.addEventListener('change', () => { version.verified = confirm.checked; });
+    confirmLabel.append(confirm, document.createTextNode(' Texte und Vorschau geprüft'));
+    previewButton.addEventListener('click', async () => {
+      try {
+        status.textContent = '';
+        if (signature() !== source.signature) throw new Error('Die Komposition wurde geändert. Bitte Export neu öffnen.');
+        if (version.values.some(value => !value.trim())) throw new Error('Bitte alle Textfelder ausfüllen.');
+        if (!(await waitForFontsBeforeExport())) throw new Error('Schriften sind nicht bereit.');
+        if (signature() !== source.signature) throw new Error('Die Komposition wurde geändert. Bitte Export neu öffnen.');
+        const canvas = document.createElement('canvas');
+        canvas.width = 480; canvas.height = Math.max(1, Math.round(480 * CH / CW));
+        const warnings = renderVersion(lang, version.values, canvas);
+        version.preview = canvas.toDataURL('image/png');
+        version.verified = false;
+        version.warning = (warnings.length ? warnings.join(' ') + ' ' : '') +
+          'Bitte alle Texte und die Platzierung in der Vorschau prüfen; nicht jeder Überlauf wird automatisch erkannt.';
+        preview.src = version.preview;
+        warning.textContent = version.warning;
+        confirm.checked = false;
+        confirm.disabled = false;
+      } catch (error) {
+        console.error('[Batch preview]', error);
+        status.textContent = 'Vorschau fehlgeschlagen: ' + error.message;
+      }
+    });
+    section.append(previewButton, preview, warning, confirmLabel);
+    return section;
+  }
+
+  function refreshFields() {
+    fields.replaceChildren(...selectedLanguages().map(makeVersionUI));
+    status.textContent = '';
+  }
+
+  panel.addEventListener('toggle', () => {
+    if (!panel.open) return;
+    source = {items:collectText(), signature:signature()};
+    versions.clear();
+    languages.querySelectorAll('input').forEach(input => { input.checked = false; });
+    refreshFields();
+  });
+  languages.addEventListener('change', refreshFields);
+  document.getElementById('headerExportBtn').addEventListener('click', () => {
+    panel.open = false;
+    versions.clear();
+    source = null;
+    status.textContent = '';
+  });
+
+  // ZIP with stored PNG entries; PNG is already compressed.
+  function zipFiles(files) {
+    const encoder = new TextEncoder();
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      table[n] = c >>> 0;
+    }
+    const local = [], central = [];
+    let offset = 0;
+    for (const file of files) {
+      const name = encoder.encode(file.name), data = file.data;
+      let crc = 0xffffffff;
+      for (const byte of data) crc = table[(crc ^ byte) & 255] ^ (crc >>> 8);
+      crc = (crc ^ 0xffffffff) >>> 0;
+      if (data.length > 0xffffffff || offset + data.length + name.length + 30 > 0xffffffff) throw new Error('ZIP-Datei ist zu gross.');
+      const header = new Uint8Array(30 + name.length), h = new DataView(header.buffer);
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true);
+      h.setUint16(12, 0x21, true);
+      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+      h.setUint16(26, name.length, true); header.set(name, 30);
+      const entry = new Uint8Array(46 + name.length), e = new DataView(entry.buffer);
+      e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x800, true);
+      e.setUint16(14, 0x21, true);
+      e.setUint32(16, crc, true); e.setUint32(20, data.length, true); e.setUint32(24, data.length, true);
+      e.setUint16(28, name.length, true); e.setUint32(42, offset, true); entry.set(name, 46);
+      local.push(header, data); central.push(entry); offset += header.length + data.length;
+    }
+    const centralSize = central.reduce((sum, entry) => sum + entry.length, 0);
+    if (offset + centralSize > 0xffffffff) throw new Error('ZIP-Datei ist zu gross.');
+    const end = new Uint8Array(22), v = new DataView(end.buffer);
+    v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true);
+    v.setUint32(12, centralSize, true); v.setUint32(16, offset, true);
+    return new Blob([...local, ...central, end], {type:'application/zip'});
+  }
+
+  download.addEventListener('click', async () => {
+    download.disabled = true;
+    panel.inert = true;
+    try {
+      status.textContent = '';
+      const chosen = selectedLanguages();
+      if (!source || !chosen.length) throw new Error('Bitte mindestens eine Sprache auswählen.');
+      if (signature() !== source.signature) throw new Error('Die Komposition wurde geändert. Bitte Export neu öffnen.');
+      if (chosen.some(lang => !getVersion(lang).verified)) throw new Error('Bitte alle Texte und Vorschauen prüfen und bestätigen.');
+      if (!(await waitForFontsBeforeExport())) throw new Error('Schriften sind nicht bereit.');
+      if (signature() !== source.signature) throw new Error('Die Komposition wurde geändert. Bitte Export neu öffnen.');
+      const res = document.getElementById('exportRes').value;
+      const dims = res === 'canvas' ? getCanvasExportDimensions() : null;
+      const width = dims ? dims.w : S.format === 'custom' ? S.customW || CW : +res;
+      const height = dims ? dims.h : S.format === 'custom' ? S.customH || CH : Math.round(width * FORMATS[S.format].h / FORMATS[S.format].w);
+      if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) throw new Error('Ungültige Exportgrösse.');
+      const product = (document.getElementById('produktName').value || '').trim().replace(/[^a-zA-Z0-9äöüÄÖÜß\-_.]/g, '-').replace(/-+/g, '-');
+      const prefix = 'email-banner' + (product ? '-' + product : '') + '-' + width + 'x' + height;
+      const currentSource = source;
+      const jobs = chosen.map(lang => ({lang, values:[...getVersion(lang).values]}));
+      const files = [];
+      for (const {lang, values} of jobs) {
+        if (source !== currentSource || signature() !== currentSource.signature) throw new Error('Die Komposition wurde geändert. Bitte Export neu öffnen.');
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        renderVersion(lang, values, canvas);
+        const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('PNG konnte nicht erstellt werden.')), 'image/png'));
+        files.push({name:prefix + '_' + lang + '.png', data:new Uint8Array(await blob.arrayBuffer())});
+      }
+      if (source !== currentSource || signature() !== currentSource.signature) throw new Error('Die Komposition wurde geändert. Bitte Export neu öffnen.');
+      const url = URL.createObjectURL(zipFiles(files)), link = document.createElement('a');
+      link.href = url; link.download = prefix + '-sprachen.zip'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      status.textContent = 'ZIP mit ' + files.length + ' PNG-Datei(en) erstellt.';
+    } catch (error) {
+      console.error('[Batch export]', error);
+      status.textContent = 'Export fehlgeschlagen: ' + error.message;
+    } finally {
+      panel.inert = false;
+      download.disabled = false;
+    }
+  });
 }
-
-document.getElementById('exportMotionFrameBtn')?.addEventListener('click',async()=>{
-  const b=document.getElementById('exportMotionFrameBtn'),old=b.textContent;
-  try{b.disabled=true;b.textContent='PNG wird erstellt …';await exportCurrentMotionFramePng();}
-  catch(e){console.error('[Motion Frame PNG]',e);const info=document.getElementById('motionExportInfo');if(info){info.style.color='#ff8f8f';info.textContent='⚠ '+(e?.message||'PNG Export fehlgeschlagen');}}
-  finally{b.disabled=false;b.textContent=old;}
-});
-
-document.getElementById('exportMotionRawFrameBtn')?.addEventListener('click',async()=>{
-  const m=window.__motionPoc,info=document.getElementById('motionExportInfo');
-  try{
-    if(!m||m.type!=='strip'||!m.frameImage) throw new Error('Bitte zuerst einen Image Strip laden.');
-    const img=m.frameImage, w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
-    const rc=document.createElement('canvas');rc.width=w;rc.height=h;
-    const rx=rc.getContext('2d',{alpha:true});rx.imageSmoothingEnabled=true;rx.imageSmoothingQuality='high';rx.drawImage(img,0,0);
-    const blob=await new Promise((res,rej)=>rc.toBlob(b=>b?res(b):rej(new Error('Original-Frame konnte nicht erstellt werden.')),'image/png'));
-    const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=`binkies-original-frame-${String(m.frameIndex||0).padStart(3,'0')}.png`;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
-    if(info){info.style.color='#65d18a';info.textContent=`✓ Original RGBA Frame · ${w} × ${h} · ${(blob.size/1024).toFixed(0)} KB`;}
-  }catch(e){console.error('[Motion Raw Frame]',e);if(info){info.style.color='#ff8f8f';info.textContent='⚠ '+(e?.message||'Original-Frame Export fehlgeschlagen');}}
-});
 
 (document.getElementById('exportBtn')||{addEventListener:()=>{}}).addEventListener('click',async()=>{
   if (!(await waitForFontsBeforeExport())) return;
@@ -13188,7 +13338,7 @@ document.getElementById('resetBtn').addEventListener('click', () => {
 
   // Native file inputs: clearing state is important because selecting the
   // same file again otherwise may not fire a change event.
-  ['productInput','product2Input','noSelProductInput','motionUpload'].forEach(id => {
+  ['productInput','product2Input','noSelProductInput'].forEach(id => {
     const el = document.getElementById(id); if (el) el.value = '';
   });
 
@@ -13219,8 +13369,6 @@ document.getElementById('resetBtn').addEventListener('click', () => {
     const el=document.getElementById(id); if(el) el.textContent='0%';
   });
 
-  // Motion PoC owns object URLs/video state; let it dispose them too.
-  if (typeof window.__clearMotionPoc === 'function') window.__clearMotionPoc();
 
   rebuildPalette(); rebuildCustomShapes(); rebuildFtIcons();
   syncBadgeProps(); render(); rebuildLayerPanel();
@@ -15815,7 +15963,6 @@ function _slPrefill() {
 })();
 // ── End Smart Layout MVP ─────────────────────────────────────────────────────
 
-// Motion PoC bridge: render() lives in this ES module, so expose only a narrow redraw hook.
 window.__composerRender = render;
 window.__composerGeometry = () => ({CW, CH, DW, DH});
 // C.2a: Internal bridge — applies Model E reprojection to snapshot badge objects.
@@ -15973,7 +16120,7 @@ window.__composerRestore = Object.freeze({
 
 <!-- ── Export Modal ── -->
 <div id="exportModal" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);align-items:center;justify-content:center;">
-  <div role="dialog" aria-modal="true" aria-labelledby="exportModalTitle" tabindex="-1" style="background:#1a1a1a;border:1px solid #333;border-radius:14px;padding:22px 24px;min-width:280px;box-shadow:0 12px 40px rgba(0,0,0,.7);">
+  <div role="dialog" aria-modal="true" aria-labelledby="exportModalTitle" tabindex="-1" style="background:#1a1a1a;border:1px solid #333;border-radius:14px;padding:22px 24px;min-width:280px;width:min(760px,94vw);max-height:90vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.7);">
     <div id="exportModalTitle" style="font-size:14px;font-weight:700;color:#fff;margin-bottom:16px;letter-spacing:.3px;">Bild exportieren</div>
     <div id="exportRibbonOverflow" role="status" hidden style="color:#ffce77;font-size:12px;margin-bottom:12px;">Ein Ribbon-Text passt nicht vollständig. Bitte den Ribbon vergrößern oder den Text kürzen.</div>
     <!-- Format -->
@@ -15999,6 +16146,19 @@ window.__composerRestore = Object.freeze({
       <option value="2000">2000 px (Gross)</option>
       <option value="3000">3000 px (Druck)</option>
     </select>
+    <details id="batchExport" style="color:#ddd;border-top:1px solid #444;margin-bottom:16px;padding-top:12px;">
+      <summary style="cursor:pointer;font-size:13px;font-weight:700;">Mehrsprachiger PNG-Export</summary>
+      <p style="font-size:12px;color:#ccc;line-height:1.5;">Wähle Sprachen, prüfe alle Texte und die Vorschau. Bekannte Badge-Begriffe werden vorgeschlagen; andere Texte bleiben unverändert. Für EN gibt es keine Wörterbuchvorschläge. Kein automatischer Übersetzungsdienst.</p>
+      <div id="batchLanguages" style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;">
+        <label><input type="checkbox" value="DE"> DE</label>
+        <label><input type="checkbox" value="FR"> FR</label>
+        <label><input type="checkbox" value="IT"> IT</label>
+        <label><input type="checkbox" value="EN"> EN</label>
+      </div>
+      <div id="batchFields"></div>
+      <p id="batchStatus" role="status" aria-live="polite" style="font-size:12px;color:#ffce77;line-height:1.5;"></p>
+      <button id="batchDownload" type="button" class="isp-btn-secondary" style="width:100%;">PNG-Dateien als ZIP herunterladen</button>
+    </details>
     <!-- Buttons -->
     <div style="display:flex;gap:8px;">
       <button id="cancelExportBtn" type="button"
@@ -16011,121 +16171,6 @@ window.__composerRestore = Object.freeze({
 
 
 <script>
-// ── Motion PoC 2: WebM preview + Binkies Image Strip ZIP ─────────────
-(function(){
-  const upload=document.getElementById('motionUpload'); if(!upload) return;
-  const status=document.getElementById('motionStatus'), controls=document.getElementById('motionControls');
-  const play=document.getElementById('motionPlay'), pause=document.getElementById('motionPause'), remove=document.getElementById('motionRemove');
-  const scale=document.getElementById('motionScale'), scaleVal=document.getElementById('motionScaleVal'), loop=document.getElementById('motionLoop');
-  const fresh=()=>({type:null,video:null,url:null,ready:false,scale:+scale.value||80,raf:0,frameCanvas:null,frameCtx:null,frames:[],frameUrls:[],frameIndex:0,frameImage:null,fps:15,playing:false,lastTick:0,name:''});
-  window.__motionPoc=fresh();
-  const redraw=()=>{ if(typeof window.__composerRender==='function') window.__composerRender(); };
-  function stopTick(){const m=window.__motionPoc;if(m.raf)cancelAnimationFrame(m.raf);m.raf=0;}
-  function tick(ts){
-    const m=window.__motionPoc;
-    if(m.type==='strip'){
-      if(!m.playing){m.raf=0;return;}
-      if(!m.lastTick)m.lastTick=ts;
-      if(ts-m.lastTick>=1000/(m.fps||15)){m.lastTick=ts;m.frameIndex++;if(m.frameIndex>=m.frames.length){if(loop.checked)m.frameIndex=0;else{m.frameIndex=m.frames.length-1;m.playing=false;}}m.frameImage=m.frames[m.frameIndex];redraw();}
-      if(m.playing)m.raf=requestAnimationFrame(tick);else m.raf=0; return;
-    }
-    if(!m.video || m.video.paused || m.video.ended){m.raf=0;redraw();return;} redraw();m.raf=requestAnimationFrame(tick);
-  }
-  function startTick(){const m=window.__motionPoc;if(!m.raf)m.raf=requestAnimationFrame(tick);}
-  function clearMotion(){
-    const m=window.__motionPoc;stopTick();
-    if(m.video){m.video.pause();m.video.removeAttribute('src');m.video.load();}
-    if(m.url)URL.revokeObjectURL(m.url); (m.frameUrls||[]).forEach(u=>URL.revokeObjectURL(u));
-    window.__motionPoc=fresh(); upload.value='';controls.classList.remove('on');document.getElementById('exportMotionRawFrameBtn').hidden=true;status.textContent='Noch keine Animation geladen.';redraw();
-  }
-  // Expose cleanup so the global Reset can perform a real full reset.
-  window.__clearMotionPoc = clearMotion;
-  async function loadJSZip(){
-    if(window.JSZip)return window.JSZip;
-    const integrity='sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG';
-    for(const src of ['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js']){
-      try{
-        await new Promise((res,rej)=>{const sc=document.createElement('script');sc.integrity=integrity;sc.crossOrigin='anonymous';sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('ZIP-Modul konnte nicht geladen oder verifiziert werden.'));document.head.appendChild(sc);});
-        if(window.JSZip)return window.JSZip;
-        console.warn('[Motion load] ZIP-Modul fehlt nach dem Laden:',src);
-      }catch(e){console.warn('[Motion load] ZIP-Modul konnte nicht geladen oder verifiziert werden:',src,e);}
-    } throw new Error('ZIP-Modul konnte nicht geladen werden. Internet/CDN prüfen.');
-  }
-  async function loadStrip(f){
-    status.textContent='Image Strip wird gelesen …'; const JSZip=await loadJSZip(); const zip=await JSZip.loadAsync(f);
-    const entries=Object.values(zip.files).filter(x=>!x.dir && /\.png$/i.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
-    if(!entries.length)throw new Error('Keine PNG-Frames im ZIP gefunden.');
-    const m=window.__motionPoc;m.type='strip';m.name=f.name;m.fps=15;
-    for(let i=0;i<entries.length;i++){
-      status.textContent=`Image Strip wird geladen … ${i+1}/${entries.length}`;
-      const blob=await entries[i].async('blob'), url=URL.createObjectURL(blob), img=new Image();
-      await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});m.frameUrls.push(url);m.frames.push(img);
-      if(i%8===0)await new Promise(r=>setTimeout(r,0));
-    }
-    m.frameIndex=0;m.frameImage=m.frames[0];m.ready=true;m.playing=true;controls.classList.add('on');
-    document.getElementById('exportMotionRawFrameBtn').hidden=false;
-    const first=m.frames[0];status.innerHTML=`<b>${f.name.replace(/[<>]/g,'')}</b><br>${m.frames.length} PNG Frames · ${first.naturalWidth} × ${first.naturalHeight} · ${(f.size/1024/1024).toFixed(1)} MB<br><span style="color:#65d18a">✓ Image Strip · RGBA Master</span>`;
-    redraw();startTick();
-  }
-  // v20 isolated two-image Crossfade: generate complete cycle into image-compatible canvases.
-  const smoothA=document.getElementById('smoothFrameA'),smoothB=document.getElementById('smoothFrameB');
-  const smoothT=document.getElementById('smoothTransition'),smoothH=document.getElementById('smoothHold');
-  const smoothStatus=document.getElementById('smoothStatus');
-  const updateSmoothLabels=()=>{
-    document.getElementById('smoothTransitionValue').textContent=(+smoothT.value/1000).toFixed(1)+' s';
-    document.getElementById('smoothHoldValue').textContent=(+smoothH.value/1000).toFixed(1)+' s';
-  };
-  smoothT.addEventListener('input',updateSmoothLabels);smoothH.addEventListener('input',updateSmoothLabels);
-  async function decodeSmooth(file){
-    if(!file||!/^image\/(png|jpeg)$/.test(file.type))throw Error('Bitte PNG oder JPG für beide Frames auswählen.');
-    const url=URL.createObjectURL(file),img=new Image();
-    try{await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(Error('Bild konnte nicht geladen werden.'));img.src=url;});return img;}
-    finally{URL.revokeObjectURL(url);}
-  }
-  document.getElementById('smoothCreate').addEventListener('click',async()=>{
-    const btn=document.getElementById('smoothCreate');btn.disabled=true;
-    try{
-      const [a,b]=await Promise.all([decodeSmooth(smoothA.files[0]),decodeSmooth(smoothB.files[0])]);
-      if(a.naturalWidth!==b.naturalWidth||a.naturalHeight!==b.naturalHeight)throw Error('Frame A und B müssen dieselben Abmessungen haben.');
-      const W=a.naturalWidth,H=a.naturalHeight;
-      if(W*H>4000000)throw Error('Für Beta bitte Bilder mit höchstens 4 Megapixel verwenden.');
-      const transitionMs=+smoothT.value,holdMs=+smoothH.value,total=2*(transitionMs+holdMs),count=24;
-      // Sample at frame centres: no duplicated endpoint / no discontinuity at loop boundary.
-      const generated=[];
-      for(let i=0;i<count;i++){
-        const t=(i+0.5)*total/count;
-        let mix=t<holdMs?0:t<holdMs+transitionMs?(t-holdMs)/transitionMs:t<2*holdMs+transitionMs?1:1-(t-2*holdMs-transitionMs)/transitionMs;
-        mix=Math.max(0,Math.min(1,mix));
-        const c=document.createElement('canvas');c.width=W;c.height=H;
-        const ctx=c.getContext('2d');ctx.drawImage(a,0,0,W,H);ctx.globalAlpha=mix;ctx.drawImage(b,0,0,W,H);ctx.globalAlpha=1;
-        generated.push(c);
-        if(i%4===0)await new Promise(r=>setTimeout(r,0));
-      }
-      clearMotion();const m=window.__motionPoc;
-      Object.assign(m,{type:'strip',name:'Smooth Loop',fps:count/(total/1000),frames:generated,frameIndex:0,frameImage:generated[0],ready:true,playing:true,lastTick:0,smoothLoop:{transitionMs,holdMs}});
-      loop.checked=true;controls.classList.add('on');
-      document.getElementById('exportMotionRawFrameBtn').hidden=false;
-      status.textContent=`Smooth Loop · ${W} × ${H} · ${count} Frames · ${(total/1000).toFixed(1)} s`;
-      smoothStatus.textContent='✓ Preview bereit.';redraw();startTick();
-    }catch(e){smoothStatus.textContent='⚠ '+e.message;console.error('[Smooth Loop]',e);}
-    finally{btn.disabled=false;}
-  });
-  function loadVideo(f){
-    const url=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.loop=loop.checked;v.preload='auto';v.src=url;
-    Object.assign(window.__motionPoc,{type:'video',video:v,url,ready:false,name:f.name});status.textContent='Animation wird geladen …';
-    v.addEventListener('loadeddata',()=>{const m=window.__motionPoc;m.ready=true;const dur=isFinite(v.duration)?v.duration.toFixed(1)+' s':'–',safe=f.name.replace(/[<>]/g,'');controls.classList.add('on');
-      document.getElementById('exportMotionRawFrameBtn').hidden=true;
-      let alphaLine='<span style="color:#9fb0bc">Alpha wird geprüft …</span>';
-      try{const tc=document.createElement('canvas');tc.width=v.videoWidth;tc.height=v.videoHeight;const tx=tc.getContext('2d',{alpha:true,willReadFrequently:true});tx.clearRect(0,0,tc.width,tc.height);tx.drawImage(v,0,0);const d=tx.getImageData(0,0,tc.width,tc.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<255)n++;alphaLine=n?`<span style="color:#65d18a">✓ Alpha erkannt · ${(n/(d.length/4)*100).toFixed(1)}% nicht-opake Pixel</span>`:'<span style="color:#ffb25c">⚠ Kein Alpha erkannt</span>';}catch(e){}
-      status.innerHTML=`<b>${safe}</b><br>${v.videoWidth} × ${v.videoHeight} · ${dur} · ${(f.size/1024/1024).toFixed(1)} MB<br>${alphaLine}`;redraw();v.play().then(startTick).catch(()=>{});
-    },{once:true});v.addEventListener('play',startTick);v.addEventListener('seeked',redraw);v.addEventListener('error',()=>status.textContent='Dieses Video konnte der Browser nicht laden.');
-  }
-  upload.addEventListener('change',async()=>{const f=upload.files&&upload.files[0];if(!f)return;clearMotion();try{/\.zip$/i.test(f.name)?await loadStrip(f):loadVideo(f);}catch(e){console.error('[Motion load]',e);status.innerHTML='<span style="color:#ff8f8f">⚠ '+(e.message||'Motion konnte nicht geladen werden.')+'</span>';}});
-  play.addEventListener('click',()=>{const m=window.__motionPoc;if(m.type==='strip'){m.playing=true;m.lastTick=0;startTick();}else if(m.video)m.video.play().then(startTick).catch(()=>{});});
-  pause.addEventListener('click',()=>{const m=window.__motionPoc;if(m.type==='strip'){m.playing=false;stopTick();}else if(m.video)m.video.pause();redraw();});
-  remove.addEventListener('click',clearMotion);scale.addEventListener('input',()=>{window.__motionPoc.scale=+scale.value;scaleVal.textContent=scale.value+'%';redraw();});loop.addEventListener('change',()=>{if(window.__motionPoc.video)window.__motionPoc.video.loop=loop.checked;});
-})();
-
 // ── Phase 2A.1 — moved (Step 2B.2) ───────────────────────────────────────────
 // _normalizeRestoreSnapshot() now lives module-internal next to DOCUMENT_FORMATS
 // (see "STEP 2A + 2B.1 — RESTORE PREPARATION" in the module script). It was never
@@ -16571,7 +16616,6 @@ html[data-ui-theme="light"] #iconPreview {background:#eef2f7 !important;border:1
 .sctpl-meta strong{font-weight:600;overflow-wrap:anywhere;color:var(--text-primary)}
 .sctpl-meta span{color:var(--text-muted,var(--text-secondary));font-size:11px}
 .sctpl-empty{color:var(--text-muted,var(--text-secondary));line-height:1.5;margin:4px 0;padding:10px 0}
-.sctpl-foot{color:var(--text-muted,var(--text-secondary));font-size:11px;margin:12px 0 0}
 </style>
 <div id="sctpl-modal" role="dialog" aria-modal="true" aria-labelledby="sctpl-title"><div id="sctpl-panel">
 <div class="sctpl-head"><h2 id="sctpl-title">Vorlagen</h2><button id="sctpl-close" type="button" aria-label="Schließen" title="Schließen (Esc)">✕</button></div>
@@ -16586,7 +16630,6 @@ html[data-ui-theme="light"] #iconPreview {background:#eef2f7 !important;border:1
   <p class="sctpl-hint">„Öffnen“ ersetzt die aktuelle Komposition – vorher erscheint eine Rückfrage.</p>
   <div id="sctpl-items"></div>
 </section>
-<p class="sctpl-foot">Motion-Animationen werden in Vorlagen nicht gespeichert.</p>
 </div></div>
 <script>
 /* SC Template Library v21 Beta — isolated store, no changes to Auto Draft */
@@ -16606,7 +16649,6 @@ function pack(v,seen=new WeakSet()){
  if(typeof v==='object'){if(seen.has(v))return undefined;seen.add(v);if(Array.isArray(v))return v.map(x=>pack(x,seen));const o={};for(const [k,x] of Object.entries(v)){const p=pack(x,seen);if(p!==undefined)o[k]=p}return o}return undefined;
 }
 async function unpack(v){if(v==null||typeof v!=='object')return v;if(Object.prototype.hasOwnProperty.call(v,'__swcImage')){if(!v.__swcImage)return null;const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Bild konnte nicht geladen werden'));img.src=v.__swcImage});return img}if(Array.isArray(v))return Promise.all(v.map(unpack));const o={};for(const [k,x] of Object.entries(v))o[k]=await unpack(x);return o}
-function hasMotion(){return !!(window.__motionPoc && (window.__motionPoc.ready||window.__motionPoc.video||window.__motionPoc.frames?.length))}
 function snapshot(){if(!window.S)throw Error('Composer-Zustand nicht verfügbar');const state={};for(const k of KEYS)if(Object.prototype.hasOwnProperty.call(window.S,k))state[k]=pack(window.S[k]);return state}
 function valid(d){return d&&d.format===FORMAT&&d.version===VERSION&&d.state&&typeof d.state==='object'&&!Array.isArray(d.state)&&typeof d.name==='string'&&d.name.trim().length>0}
 function id(){return (crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2))}
@@ -16616,7 +16658,7 @@ function safeName(n){return n.replace(/[^a-z0-9_-]+/gi,'_').slice(0,70)||'templa
 function formatLabel(e){const s=e&&e.state||{};if(s.format==='custom'){return (Number.isFinite(s.customW)&&Number.isFinite(s.customH))?s.customW+' × '+s.customH+' px':'Eigenes Format'}return (typeof s.format==='string'&&/^\d+:\d+$/.test(s.format))?s.format:''}
 function dateLabel(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('de-CH')+', '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}
 async function refresh(){const entries=(await all()).sort((a,b)=>b.savedAt-a.savedAt);items.replaceChildren();if(!entries.length){const p=document.createElement('p');p.className='sctpl-empty';p.textContent='Noch keine Vorlagen. Speichere oben die aktuelle Komposition – sie erscheint dann hier.';items.append(p);return}for(const e of entries){const row=document.createElement('div');row.className='sctpl-entry';const meta=document.createElement('div');meta.className='sctpl-meta';const name=document.createElement('strong');name.textContent=e.name;const info=document.createElement('span');info.textContent=[formatLabel(e),dateLabel(e.savedAt),e.geometryBasis?'':'ältere Vorlage'].filter(Boolean).join(' · ');meta.append(name,info);row.append(meta);for(const [label,cls,title,fn] of [['Öffnen','sctpl-primary','Vorlage öffnen (ersetzt die aktuelle Komposition)',()=>load(e)],['Als Datei','sctpl-quiet','Als .sctpl-Datei herunterladen',()=>download(safeName(e.name)+'.sctpl',JSON.stringify(e))],['Löschen','sctpl-quiet sctpl-danger','Vorlage löschen',async()=>{if(confirm('Vorlage „'+e.name+'“ löschen?')){await remove(e.id);await refresh();say('Vorlage „'+e.name+'“ gelöscht.')}}]]){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.title=title;b.setAttribute('aria-label',label+': '+e.name);b.addEventListener('click',()=>Promise.resolve(fn()).catch(err=>say((label==='Öffnen'?'':label==='Löschen'?'Vorlage konnte nicht gelöscht werden: ':'Datei konnte nicht erstellt werden: ')+err.message,true)));row.append(b)}items.append(row)}}
-async function load(e){if(!valid(e))throw Error('Die Vorlage hat ein unbekanntes oder beschädigtes Format. Die aktuelle Komposition bleibt unverändert.');if(hasMotion()){say('Bitte zuerst Motion entfernen: Diese Beta stellt Motion-Assets nicht wieder her.',true);return}if(!confirm('Vorlage „'+e.name+'“ öffnen? Die aktuelle Komposition wird ersetzt. Bitte vorher als Vorlage speichern.'))return;
+async function load(e){if(!valid(e))throw Error('Die Vorlage hat ein unbekanntes oder beschädigtes Format. Die aktuelle Komposition bleibt unverändert.');if(!confirm('Vorlage „'+e.name+'“ öffnen? Die aktuelle Komposition wird ersetzt. Bitte vorher als Vorlage speichern.'))return;
  // Decode all assets BEFORE mutating the live editor (an unreadable image throws here).
  let st;try{st=await unpack(e.state)}catch(err){throw Error('Die Vorlage enthält ein Bild, das nicht gelesen werden kann. Die aktuelle Komposition bleibt unverändert.')}
  // Same validate-before-commit path as the Auto-Draft restore (Step 2C). setFormat, FORMATS,
@@ -16635,7 +16677,7 @@ function closeModal(){if(modal.style.display==='none')return;modal.style.display
 $('sctpl-launch').addEventListener('click',e=>openModal(e.currentTarget));$('sctpl-close').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeModal()}});
 $('sctpl-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('sctpl-save').click()}});
-$('sctpl-save').addEventListener('click',async()=>{try{const name=$('sctpl-name').value.trim();if(!name){say('Bitte einen Namen für die Vorlage eingeben.',true);$('sctpl-name').focus();return}if(hasMotion()){say('Motion ist aktiv. Diese Beta kann Motion nicht mitspeichern; bitte Motion zuerst entfernen.',true);return}const state=snapshot();const geometryBasis=window.__composerGeometry?.();await put({format:FORMAT,version:VERSION,id:id(),name,savedAt:Date.now(),geometryBasis,state});$('sctpl-name').value='';await refresh();say('Vorlage „'+name+'“ gespeichert.')}catch(e){say('Vorlage konnte nicht gespeichert werden: '+e.message,true)}});
+$('sctpl-save').addEventListener('click',async()=>{try{const name=$('sctpl-name').value.trim();if(!name){say('Bitte einen Namen für die Vorlage eingeben.',true);$('sctpl-name').focus();return}const state=snapshot();const geometryBasis=window.__composerGeometry?.();await put({format:FORMAT,version:VERSION,id:id(),name,savedAt:Date.now(),geometryBasis,state});$('sctpl-name').value='';await refresh();say('Vorlage „'+name+'“ gespeichert.')}catch(e){say('Vorlage konnte nicht gespeichert werden: '+e.message,true)}});
 $('sctpl-import').addEventListener('click',()=>$('sctpl-file').click());$('sctpl-file').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>80*1024*1024)throw Error('Datei zu groß (max. 80 MB)');const obj=JSON.parse(await file.text());if(!valid(obj))throw Error('Unbekanntes oder beschädigtes .sctpl-Format');obj.id=id();obj.savedAt=Date.now();await put(obj);await refresh();say('Vorlage „'+obj.name+'“ importiert.')}catch(err){say('Import fehlgeschlagen: '+err.message,true)}finally{e.target.value=''}});
 })();
 </script>
