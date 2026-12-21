@@ -2620,7 +2620,11 @@ setTimeout(() => {
     frameImgIn.addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
+      // data: URL instead of blob: so saved designs and drafts survive a browser restart.
+      const reader = new FileReader();
+      reader.onerror = () => console.warn('[Frame] Bild konnte nicht gelesen werden');
+      reader.onload = () => {
+      const url = reader.result;
       const img = new Image();
       img.onload = () => {
         pushUndo();
@@ -2648,6 +2652,8 @@ setTimeout(() => {
         syncFrameProps(); render();
       };
       img.src = url;
+      };
+      reader.readAsDataURL(file);
       frameImgIn.value = '';
     });
   }
@@ -8323,8 +8329,8 @@ document.getElementById('svgShapeInput').addEventListener('change', e=>{
       const wm=svgText.match(/width=["']([\d.]+)/), hm=svgText.match(/height=["']([\d.]+)/);
       if (wm && hm && parseFloat(hm[1])>0) ar=parseFloat(wm[1])/parseFloat(hm[1]);
     }
-    const blob = new Blob([svgText], {type:'image/svg+xml'});
-    const url = URL.createObjectURL(blob);
+    // data: URL instead of blob: so saved designs and drafts survive a browser restart.
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
     const img = new Image();
     img.onload = () => {
       pushUndo();
@@ -9520,6 +9526,8 @@ function captureUndoSnapshot() {
     badgeIconImg:   S.badge?.iconImg    || null,
     badgeFrameImg:  S.badge?.frameImg   || null,
     badgeFillImg:   S.badge?.fill?.img  || null,
+    badgeSvgImg:    S.badge?.svgImg     || null,
+    badge2SvgImg:   S.badge2?.svgImg    || null,
     aiLabelSvgImg:  S.aiLabel?.svgImg   || null,
     labelIconImg:   S.label?.iconImg    || null,
     productImg:     S.product?.img      || null,
@@ -9527,7 +9535,7 @@ function captureUndoSnapshot() {
     extraBadges:    (S.extraBadges || []).map(b => _stripImgs(b)),
     extraBadgeImgs: (S.extraBadges || []).map(b => b ? {
       iconImg: b.iconImg || null, frameImg: b.frameImg || null,
-      fillImg: b.fill?.img || null
+      fillImg: b.fill?.img || null, svgImg: b.svgImg || null
     } : null),
     freeTexts: S.freeTexts ? JSON.parse(JSON.stringify(S.freeTexts)) : {},
     stripe: S.stripe,
@@ -9585,12 +9593,14 @@ function _restoreUndoSnapshot(snap) {
   if (snap.badge)  {
     snap.badge.iconImg  = snap.badgeIconImg;
     snap.badge.frameImg = snap.badgeFrameImg || null;
+    if (snap.badgeSvgImg) snap.badge.svgImg = snap.badgeSvgImg;
     if (snap.badge.fill && snap.badgeFillImg) snap.badge.fill.img = snap.badgeFillImg;
     S.badge = snap.badge;
   } else S.badge = null;
   if (snap.badge2) {
     snap.badge2.iconImg  = snap.badge2IconImg;
     snap.badge2.frameImg = snap.badge2FrameImg || null;
+    if (snap.badge2SvgImg) snap.badge2.svgImg = snap.badge2SvgImg;
     if (snap.badge2.fill && snap.badge2FillImg) snap.badge2.fill.img = snap.badge2FillImg;
     S.badge2 = snap.badge2;
   } else S.badge2 = null;
@@ -9609,6 +9619,7 @@ function _restoreUndoSnapshot(snap) {
       if (imgs) {
         b.iconImg  = imgs.iconImg  || null;
         b.frameImg = imgs.frameImg || null;
+        if (imgs.svgImg) b.svgImg = imgs.svgImg;
         if (b.fill && imgs.fillImg) b.fill.img = imgs.fillImg;
       }
       return b;
@@ -12422,7 +12433,16 @@ function drawBadge(c,b,scX,scY) {
   } else if (b.kind==='svgshape') {
     const ar=b.aspect||b.svgAr||1;
     const hw=r*ar, hh=r;
-    if (b.svgImg && (b.aiLabel || b.directImg)) {
+    // A broken or not yet loaded image (e.g. an old blob: URL after a restart) must not
+    // throw in drawImage and stop the whole canvas from rendering.
+    const svgReady = b.svgImg instanceof HTMLImageElement && b.svgImg.complete && b.svgImg.naturalWidth > 0;
+    if (!svgReady && b.svgImg instanceof HTMLImageElement && !b.svgImg.complete && !b.svgImg._swcRenderOnLoad) {
+      b.svgImg._swcRenderOnLoad = true;
+      b.svgImg.addEventListener('load', () => render(), {once:true});
+    }
+    if (!svgReady) {
+      // nothing to mask with: draw only icon and text below
+    } else if (b.aiLabel || b.directImg) {
       // AI Label: draw SVG as-is without color masking
       c.drawImage(b.svgImg, cx-hw, cy-hh, hw*2, hh*2);
     } else if (b.svgImg) {
@@ -12431,7 +12451,7 @@ function drawBadge(c,b,scX,scY) {
       const ofc=document.createElement('canvas'); ofc.width=W; ofc.height=H;
       const oct=ofc.getContext('2d');
       // Draw fill
-      if (b.fill?.type==='img' && b.fill.img) {
+      if (b.fill?.type==='img' && b.fill.img instanceof HTMLImageElement && b.fill.img.complete && b.fill.img.naturalWidth) {
         // Sphere image as fill texture — stretch to cover shape bounds
         oct.drawImage(b.fill.img, 0, 0, W, H);
       } else if (b.fill?.type==='solid') {
@@ -12458,7 +12478,7 @@ function drawBadge(c,b,scX,scY) {
       } else {
         oct.fillStyle=b.fill?.color||'#0028A5'; oct.fillRect(0,0,W,H);
       }
-      // Use SVG as alpha mask
+      // Use SVG as alpha mask (svgReady checked above)
       oct.globalCompositeOperation='destination-in';
       oct.drawImage(b.svgImg,0,0,W,H);
       c.drawImage(ofc,cx-hw,cy-hh,W,H);
