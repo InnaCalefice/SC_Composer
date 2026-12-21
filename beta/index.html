@@ -1704,13 +1704,13 @@ html[data-ui-theme="light"] #aiMarginVal {color:#0057b8 !important;}
       <details id="ribbonTypography" class="typo-card">
         <summary class="typo-card-head"><span class="typo-card-title">Typografie</span></summary>
         <details id="ribbonFormatting" class="typo-card typo-selection-card">
-          <summary class="typo-card-head"><div><div class="typo-card-title">Auswahl formatieren</div><div class="typo-card-help">Haupttext markieren, dann Format anwenden</div></div><span class="typo-selection-badge">Auswahl</span></summary>
+          <summary class="typo-card-head"><div><div class="typo-card-title">Auswahl formatieren</div><div class="typo-card-help">Haupttext oder Zusatztext markieren, dann Format anwenden</div></div><span class="typo-selection-badge">Auswahl</span></summary>
           <div id="ribbonInlineFormat" class="typo-format-controls">
             <div class="typo-control-group"><span class="typo-control-label">Gewicht</span><div class="typo-button-row">
               <button type="button" class="hbtn ribbonFmtWeight" data-weight="300" title="Auswahl Light">Light</button><button type="button" class="hbtn ribbonFmtWeight" data-weight="400" title="Auswahl Regular">Regular</button><button type="button" class="hbtn ribbonFmtWeight" data-weight="600" title="Auswahl Semibold">Semibold</button><button type="button" class="hbtn ribbonFmtWeight" data-weight="700" title="Auswahl Bold">Bold</button>
             </div></div>
             <div class="typo-control-group"><span class="typo-control-label">Größe</span><div class="typo-button-row">
-              <button type="button" class="hbtn ribbonFmtScale" data-scale="0.8" title="Auswahl kleiner">80%</button><button type="button" class="hbtn ribbonFmtScale" data-scale="1" title="Standardgröße">100%</button><button type="button" class="hbtn ribbonFmtScale" data-scale="1.2" title="Auswahl größer">120%</button>
+              <button type="button" class="hbtn ribbonFmtScale" data-scale="0.8" title="Auswahl kleiner">80%</button><button type="button" class="hbtn ribbonFmtScale" data-scale="1" title="Standardgröße">100%</button><button type="button" class="hbtn ribbonFmtScale" data-scale="1.2" title="Auswahl größer">120%</button><button type="button" class="hbtn ribbonFmtScale" data-scale="1.5" title="Auswahl deutlich größer">150%</button><button type="button" class="hbtn ribbonFmtScale" data-scale="2" title="Auswahl doppelt so groß, z. B. für Zahlen">200%</button>
             </div></div>
           </div><div style="margin-top:9px;display:flex;justify-content:flex-end"><button type="button" class="hbtn" id="ribbonResetFormatting" title="Individuelle Schriftstärken und Größen entfernen">↺ Formatierung zurücksetzen</button></div><div id="ribbonFmtHint" class="typo-status-hint">Text markieren → Gewicht oder Größe wählen</div>
         </details>
@@ -2963,7 +2963,7 @@ setTimeout(() => {
             text1: preset.isSdxPromo || preset.kind === 'organic' ? (preset.text1 ?? '') : (document.getElementById('txt1')?.value || ''),
             text2: preset.isSdxPromo || preset.kind === 'organic' ? (preset.text2 ?? '') : (document.getElementById('txt2')?.value || ''),
             ...(preset.promoStyle ? { promoStyle:preset.promoStyle, iconUrl:preset.iconUrl, richRuns:preset.richRuns } : {}),
-            ...(preset.kind === 'organic' ? { richRuns:preset.richRuns, lineHeightFactor:preset.lineHeightFactor } : {}),
+            ...(preset.kind === 'organic' ? { richRuns:preset.richRuns, richRuns2:preset.richRuns2, lineHeightFactor:preset.lineHeightFactor } : {}),
             glow: preset.glow || {enabled:false,color:'#ffffff',blur:18,alpha:.55}
           });
           S.selected = slot;
@@ -3014,7 +3014,7 @@ setTimeout(() => {
           organicFamily:b.organicFamily, organicCurveRatio:b.organicCurveRatio,
           ribbonPresetId:b.ribbonPresetId, copyAlign:b.copyAlign,
           iconUrl:b.iconUrl, text1:b.text1, text2:b.text2,
-          richRuns:b.richRuns, lineHeightFactor:b.lineHeightFactor
+          richRuns:b.richRuns, richRuns2:b.richRuns2, lineHeightFactor:b.lineHeightFactor
         } : {}),
         opacity: b.opacity,
         glow: JSON.parse(JSON.stringify(b.glow || {})),
@@ -7701,7 +7701,7 @@ canvas.addEventListener('drop', e => {
       ...(r.promoStyle ? { promoStyle:r.promoStyle, iconUrl:r.iconUrl, richRuns:r.richRuns } : {}),
       organicFamily:r.organicFamily, organicCurveRatio:r.organicCurveRatio,
       ribbonPresetId:r.ribbonPresetId, copyAlign:r.copyAlign, iconUrl:r.iconUrl,
-      ...(r.kind === 'organic' ? {richRuns:r.richRuns, lineHeightFactor:r.lineHeightFactor} : {}),
+      ...(r.kind === 'organic' ? {richRuns:r.richRuns, richRuns2:r.richRuns2, lineHeightFactor:r.lineHeightFactor} : {}),
       glow: {enabled:false,color:'#ffffff',blur:18,alpha:.55}
     });
   } else {
@@ -8444,13 +8444,15 @@ document.getElementById('aiMarginSlider').addEventListener('input', e => {
 });
 
 // Keep the Ribbon text selection even when the user clicks a formatting control.
-let ribbonTextSelection = {start:0,end:0};
+// field: which textarea the selection belongs to ('txt1' = Haupttext, 'txt2' = Zusatztext).
+let ribbonTextSelection = {start:0,end:0,field:'txt1'};
+let ribbonFmtField = 'txt1';
 let ribbonTextEdit = null;
 let ribbonLineHeightEdit = null;
 function rememberRibbonSelection(force=false){
-  const el=document.getElementById('txt1'); if(!el) return;
+  const el=document.getElementById(ribbonFmtField); if(!el) return;
   const a=el.selectionStart, z=el.selectionEnd;
-  if(Number.isFinite(a)&&Number.isFinite(z)&&(z>a || force)) ribbonTextSelection={start:a,end:z};
+  if(Number.isFinite(a)&&Number.isFinite(z)&&(z>a || force)) ribbonTextSelection={start:a,end:z,field:ribbonFmtField};
   const h=document.getElementById('ribbonFmtHint');
   if(h && z>a) h.textContent=`Auswahl: ${z-a} Zeichen · jetzt Gewicht oder Größe wählen`;
 }
@@ -8459,7 +8461,9 @@ function autoSizeRibbonTextarea(){
   el.style.height='auto';
   el.style.height=Math.min(220,Math.max(60,el.scrollHeight+4))+'px';
 }
-['select','mouseup','keyup','focus'].forEach(ev=>document.getElementById('txt1')?.addEventListener(ev,()=>rememberRibbonSelection(true)));
+['txt1','txt2'].forEach(id=>['select','mouseup','keyup','focus'].forEach(ev=>document.getElementById(id)?.addEventListener(ev,()=>{
+  ribbonFmtField=id; rememberRibbonSelection(true);
+})));
 
 ['txt1','txt2'].forEach(id=>{
   const field = document.getElementById(id);
@@ -8479,7 +8483,14 @@ function autoSizeRibbonTextarea(){
       normalizeRibbonRuns(ab);
       rememberRibbonSelection();
       autoSizeRibbonTextarea();
-    } else ab.text2=e.target.value;
+    } else {
+      const _old=ab.text2||'';
+      const _runs=Array.isArray(ab.richRuns2)?ab.richRuns2.map(r=>({...r})):[];
+      ab.text2=e.target.value;
+      ab.richRuns2=remapRibbonRuns(_old,ab.text2,_runs);
+      normalizeRibbonRuns(ab);
+      rememberRibbonSelection();
+    }
     render();
   });
 });
@@ -8498,10 +8509,12 @@ document.querySelectorAll('.ribbonFmtScale').forEach(btn=>btn.addEventListener('
 // Clear inline weight/size overrides, leaving the base font and Ribbon content intact.
 document.getElementById('ribbonResetFormatting')?.addEventListener('click', () => {
   const b = targetBadge();
-  if (!b || b.priceMode || !Array.isArray(b.richRuns) || !b.richRuns.length) return;
+  const hasRuns = runs => Array.isArray(runs) && runs.length > 0;
+  if (!b || b.priceMode || !(hasRuns(b.richRuns) || hasRuns(b.richRuns2))) return;
   pushUndo();
   b.richRuns = [];
-  ribbonTextSelection = {start:0,end:0};
+  b.richRuns2 = [];
+  ribbonTextSelection = {start:0,end:0,field:ribbonFmtField};
   const hint = document.getElementById('ribbonFmtHint');
   if (hint) hint.textContent = 'Individuelle Formatierung entfernt · Grundschrift ist aktiv';
   render();
@@ -11408,12 +11421,16 @@ function drawPriceMode(c, b, cx, cy, r) {
 }
 
 // ── Ribbon inline rich text ───────────────────────────────────────────────
-function normalizeRibbonRuns(b) {
-  if (!Array.isArray(b.richRuns)) b.richRuns = [];
-  const n = (b.text1 || '').length;
-  b.richRuns = b.richRuns.filter(r => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end > r.start)
+// richRuns style text1 (Haupttext), richRuns2 style text2 (Zusatztext); offsets are per field.
+function normalizeRibbonRunList(runs, text) {
+  const n = (text || '').length;
+  return (Array.isArray(runs) ? runs : []).filter(r => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end > r.start)
     .map(r => ({...r, start:Math.max(0,Math.min(n,r.start)), end:Math.max(0,Math.min(n,r.end))}))
     .filter(r => r.end > r.start);
+}
+function normalizeRibbonRuns(b) {
+  b.richRuns = normalizeRibbonRunList(b.richRuns, b.text1);
+  if (Array.isArray(b.richRuns2)) b.richRuns2 = normalizeRibbonRunList(b.richRuns2, b.text2);
 }
 function ribbonBaseWeight(){
   const n=(S.activeFontName||'').toLowerCase();
@@ -11454,17 +11471,34 @@ function ribbonLineMetrics(c,b,text,startIdx,baseFs) {
   }
   return {w,maxScale};
 }
+function ribbonLineHasScale(b,text,startIdx) {
+  for(let i=0;i<text.length;i++) if((ribbonStyleAt(b,startIdx+i).scale||1)!==1) return true;
+  return false;
+}
 function drawRibbonStyledLine(c,b,text,startIdx,cx,y,baseFs,fill) {
   if (!text) return;
   const m=ribbonLineMetrics(c,b,text,startIdx,baseFs);
   let x=cx-m.w/2;
-  c.textAlign='left'; c.textBaseline='middle'; c.fillStyle=fill;
+  c.textAlign='left'; c.fillStyle=fill;
+  // Mixed sizes share one baseline (e.g. big "30" next to a small "%"), placed where
+  // base-size text sits with textBaseline 'middle'. Uniform lines keep the old path.
+  let drawY=y;
+  if (ribbonLineHasScale(b,text,startIdx)) {
+    const base=ribbonStyleAt(b,-1);
+    c.font=`${base.weight} ${Math.max(8,Math.round(baseFs))}px ${ribbonFontForWeight(base.weight)}`;
+    c.textBaseline='middle';
+    const mid=c.measureText('H');
+    c.textBaseline='alphabetic';
+    const alpha=c.measureText('H');
+    drawY=y+(alpha.fontBoundingBoxAscent-mid.fontBoundingBoxAscent);
+  } else c.textBaseline='middle';
   for(let i=0;i<text.length;i++){
     const st=ribbonStyleAt(b,startIdx+i), fs=Math.max(8,Math.round(baseFs*st.scale));
     c.font=`${st.weight} ${fs}px ${ribbonFontForWeight(st.weight)}`;
-    c.fillText(text[i],x,y);
+    c.fillText(text[i],x,drawY);
     x += c.measureText(text[i]).width;
   }
+  c.textBaseline='middle';
   c.textAlign='center';
 }
 function remapRibbonRuns(oldText,newText,runs) {
@@ -11482,10 +11516,15 @@ function remapRibbonRuns(oldText,newText,runs) {
   }).filter(r=>r.end>r.start);
 }
 function applyRibbonInlineFormat(patch) {
-  const b=targetBadge(), el=document.getElementById('txt1');
+  const b=targetBadge();
+  // Zusatztext formatting is only rendered by Organic stickers.
+  const field = ribbonFmtField === 'txt2' && b?.kind === 'organic' ? 'txt2' : 'txt1';
+  const el=document.getElementById(field);
   if(!b || !el || b.priceMode) return;
-  // Inspector buttons can steal focus; use the cached textarea range first.
-  let a=ribbonTextSelection.start, z=ribbonTextSelection.end;
+  // Inspector buttons can steal focus; use the cached textarea range first,
+  // but only when it belongs to the field the user worked in last.
+  let a=NaN, z=NaN;
+  if(ribbonTextSelection.field===field) { a=ribbonTextSelection.start; z=ribbonTextSelection.end; }
   if(!(Number.isFinite(a)&&Number.isFinite(z)&&z>a)) { a=el.selectionStart; z=el.selectionEnd; }
   if(!(Number.isFinite(a)&&Number.isFinite(z)&&z>a)) {
     const h=document.getElementById('ribbonFmtHint');
@@ -11495,8 +11534,11 @@ function applyRibbonInlineFormat(patch) {
   ribbonTextEdit = null;
   pushUndo(); normalizeRibbonRuns(b);
   // Newer runs win, so one selection can override a previous format.
-  b.richRuns.push({start:a,end:z,...patch});
-  ribbonTextSelection={start:a,end:z};
+  if(field==='txt2') {
+    if(!Array.isArray(b.richRuns2)) b.richRuns2=[];
+    b.richRuns2.push({start:a,end:z,...patch});
+  } else b.richRuns.push({start:a,end:z,...patch});
+  ribbonTextSelection={start:a,end:z,field};
   const _fh=document.getElementById('ribbonFmtHint'); if(_fh) _fh.textContent=`Formatiert: ${z-a} Zeichen`;
   render();
   requestAnimationFrame(()=>{el.focus();el.setSelectionRange(a,z);});
@@ -11529,9 +11571,19 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
     const LABEL_WORDS = /^(rabatt|discount|sparen|angebot|sale|off|gespart|preisvorteil|ersparnis|aktion|sonderpreis|exklusiv|rabais|économisez|économie|soldes|promotion|exclusif|profitez|par mois|\/mois|sconto|risparmia|risparmio|offerta|saldi|promozione|esclusivo|approfitta|al mese|\/mese)/i;
     if (LABEL_WORDS.test(t2.trim())) fs2 = Math.round(fs2 * 0.70);
   }
-  if (lines1.length > 1) {
+  // Character offset of each t1 line inside text1, for inline formatting (richRuns).
+  const lineStarts1 = [];
+  { let _off=0; lines1.forEach(ln => { const _idx=(t1||'').indexOf(ln,_off); lineStarts1.push(Math.max(0,_idx)); _off=(_idx>=0?_idx:_off)+ln.length; }); }
+  // Lines with enlarged characters (e.g. 200% on a number) need more height and width.
+  const lineScales1 = lines1.map((ln, i) => {
+    let m = 1;
+    for (let k = 0; k < ln.length; k++) m = Math.max(m, ribbonStyleAt(b, lineStarts1[i] + k).scale || 1);
+    return m;
+  });
+  const scaleSum1 = lineScales1.reduce((sum, v) => sum + v, 0);
+  if (lines1.length > 1 || scaleSum1 > lines1.length) {
     // Available height below icon ≈ 0.85r; without icon ≈ 1.1r
-    const maxFsForLines = Math.round(r * (hasIcon ? 0.85 : 1.1) / lines1.length);
+    const maxFsForLines = Math.round(r * (hasIcon ? 0.85 : 1.1) / scaleSum1);
     fs1 = Math.min(fs1, maxFsForLines);
   }
 
@@ -11540,6 +11592,10 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
     c.font=`800 ${fs1}px ${S.fontName}`;
     const maxLineW = Math.max(...lines1.map(l=>c.measureText(l).width));
     if (maxLineW>maxW) fs1=Math.max(10, Math.round(fs1*maxW/maxLineW));
+    if (scaleSum1 > lines1.length) {
+      const styledW = Math.max(...lines1.map((l, i) => ribbonLineMetrics(c,b,l,lineStarts1[i],fs1).w));
+      if (styledW>maxW) fs1=Math.max(10, Math.round(fs1*maxW/styledW));
+    }
   }
   // Auto-shrink fs2 if t2 too wide (but not larger than fs1)
   if (t2) {
@@ -11567,26 +11623,28 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
 
   if (hasT1 && t2) {
     // t1 (multi-line) + t2: t1 block above, t2 below
-    const totalT1H = lines1.length * lh1;
+    const totalT1H = lineScales1.reduce((sum, v) => sum + v * lh1, 0);
     const blockTop = cy + offset - totalT1H / 2 - fs2 * 0.38;
     c.fillStyle=makeTextFill(c,b,cx,cy,r,halfSpanX);
-    let _off=0;
+    let _lineTop = blockTop;
     lines1.forEach((ln, i) => {
-      const _idx=(t1||'').indexOf(ln,_off); _off=(_idx>=0?_idx:_off)+ln.length;
-      drawRibbonStyledLine(c,b,ln,Math.max(0,_idx),cx,blockTop + i * lh1 + lh1 / 2,fs1,c.fillStyle);
+      const _lh = lh1 * lineScales1[i];
+      drawRibbonStyledLine(c,b,ln,lineStarts1[i],cx,_lineTop + _lh / 2,fs1,c.fillStyle);
+      _lineTop += _lh;
     });
     c.font=`${light.weight} ${fs2}px ${light.family}`;
     c.fillStyle=makeTextFill(c,b,cx,cy,r,halfSpanX);
     c.fillText(t2, cx, blockTop + totalT1H + fs2 * 0.38);
   } else if (hasT1) {
     // Only t1 (multi-line): center the whole block vertically
-    const totalT1H = lines1.length * lh1;
+    const totalT1H = lineScales1.reduce((sum, v) => sum + v * lh1, 0);
     const blockTop = cy + offset - totalT1H / 2;
     c.fillStyle=makeTextFill(c,b,cx,cy,r,halfSpanX);
-    let _off=0;
+    let _lineTop = blockTop;
     lines1.forEach((ln, i) => {
-      const _idx=(t1||'').indexOf(ln,_off); _off=(_idx>=0?_idx:_off)+ln.length;
-      drawRibbonStyledLine(c,b,ln,Math.max(0,_idx),cx,blockTop + i * lh1 + lh1 / 2,fs1,c.fillStyle);
+      const _lh = lh1 * lineScales1[i];
+      drawRibbonStyledLine(c,b,ln,lineStarts1[i],cx,_lineTop + _lh / 2,fs1,c.fillStyle);
+      _lineTop += _lh;
     });
   } else {
     // Only t2 (single line)
@@ -11783,14 +11841,14 @@ function traceOrganicBadgePath(c, b, cx, cy, r, hw) {
 const organicTextOverflow = new WeakMap();
 const organicGraphemeSegmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, {granularity:'grapheme'}) : null;
 
-function organicTextRuns(c, b, text, start, size, styled) {
+function organicTextRuns(c, b, text, start, size, styled, styleRuns = styled ? b.richRuns : b.richRuns2) {
   const parts = organicGraphemeSegmenter ? Array.from(organicGraphemeSegmenter.segment(text), item => item.segment) : Array.from(text);
   const runs = [];
   const light = ribbonLightFontSpec();
   let offset = start;
   for (const part of parts) {
     let weight = styled ? 800 : light.weight, scale = 1, customWeight = false;
-    if (styled) for (const run of b.richRuns || []) {
+    for (const run of styleRuns || []) {
       if (offset >= run.start && offset < run.end) {
         if (run.weight) { weight = run.weight; customWeight = true; }
         if (Number.isFinite(run.scale)) scale = run.scale;
@@ -11871,9 +11929,9 @@ function layoutOrganicText(c, b, t1, t2, r, maxWidth) {
       lines.push({...line, y, size:fs1 * line.maxScale});
     });
     detail.forEach((line, i) => {
-      if (i) y += detailSize + detailSize * 0.12 * spacing;
-      else if (primary.length) y += (fs1 * primary[primary.length - 1].maxScale + detailSize) / 2 + r * 0.035 * spacing;
-      lines.push({...line, y, size:detailSize});
+      if (i) y += detailSize * (detail[i - 1].maxScale + line.maxScale) / 2 + detailSize * 0.12 * spacing;
+      else if (primary.length) y += (fs1 * primary[primary.length - 1].maxScale + detailSize * line.maxScale) / 2 + r * 0.035 * spacing;
+      lines.push({...line, y, size:detailSize * line.maxScale});
     });
     const top = lines.length ? lines[0].y - lines[0].size / 2 : 0;
     const bottom = lines.length ? lines[lines.length - 1].y + lines[lines.length - 1].size / 2 : 0;
@@ -12064,11 +12122,14 @@ function drawBadge(c,b,scX,scY) {
   let t1=b.text1||'', t2=b.text2||'';
   // If the last line of t1 is a label word (Rabatt, Discount, etc.) and t2 is empty,
   // split it out so it renders as a smaller subtitle — same as if the user had typed it in t2.
+  // Skipped when the user formatted that last line inline: then it is laid out as typed.
   if (!t2 && b.kind !== 'organic') {
     const _lines = t1.split('\n').map(l=>l.trim()).filter(l=>l.length>0);
     if (_lines.length > 1) {
       const _last = _lines[_lines.length - 1];
-      if (/^(rabatt|discount|sparen|angebot|sale|off|gespart|preisvorteil|ersparnis|aktion|sonderpreis|exklusiv|rabais|économisez|économie|soldes|promotion|exclusif|profitez|par mois|\/mois|sconto|risparmia|risparmio|offerta|saldi|promozione|esclusivo|approfitta|al mese|\/mese)/i.test(_last)) {
+      const _lastStart = t1.lastIndexOf(_last);
+      const _lastFormatted = (b.richRuns || []).some(run => run.end > _lastStart);
+      if (!_lastFormatted && /^(rabatt|discount|sparen|angebot|sale|off|gespart|preisvorteil|ersparnis|aktion|sonderpreis|exklusiv|rabais|économisez|économie|soldes|promotion|exclusif|profitez|par mois|\/mois|sconto|risparmia|risparmio|offerta|saldi|promozione|esclusivo|approfitta|al mese|\/mese)/i.test(_last)) {
         t2 = _last;
         t1 = _lines.slice(0, -1).join('\n');
       }
@@ -12718,6 +12779,7 @@ S.exportFmt = S.exportFmt || 'png';
   function cloneBadge(b, lang) {
     if (!b) return b;
     return {...b, richRuns:Array.isArray(b.richRuns) ? b.richRuns.map(r => ({...r})) : b.richRuns,
+      richRuns2:Array.isArray(b.richRuns2) ? b.richRuns2.map(r => ({...r})) : b.richRuns2,
       lang:lang.toLowerCase()};
   }
 
@@ -12737,6 +12799,9 @@ S.exportFmt = S.exportFmt || 'png';
         if (!obj) throw new Error('Die Komposition wurde geändert. Bitte Export neu öffnen.');
         if (item.prop === 'text1' && Array.isArray(obj.richRuns)) {
           obj.richRuns = remapRibbonRuns(item.text, values[index], obj.richRuns);
+        }
+        if (item.prop === 'text2' && Array.isArray(obj.richRuns2)) {
+          obj.richRuns2 = remapRibbonRuns(item.text, values[index], obj.richRuns2);
         }
         if (item.prop === 'text' && obj.gradientRange) {
           obj.gradientRange = remapFtGradientRange(item.text, values[index], obj.gradientRange);
