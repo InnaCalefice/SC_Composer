@@ -4698,10 +4698,13 @@ function rebuildPalette() {
           S.selected = slot;
           syncBadgeProps(); rebuildLayerPanel(); render();
         } else {
-          // Kein Badge, badge2-Slot aktiv, oder andere Form — altes Verhalten (erstellen / hinzufügen)
-          if (ribbonShape === 'pill')   addPillBadge(cc);
-          else if (ribbonShape === 'button') addButtonBadge(cc);
-          else if (ribbonShape === 'organic') addOrganicBadge(cc);
+          // Kein Badge, badge2-Slot aktiv, oder andere Form — altes Verhalten (erstellen / hinzufügen).
+          // Ein vorhandener Kreis/Pill/Rechteck behält seine Form; ribbonShape ist nur die
+          // zuletzt gewählte Form in der Bibliothek und kann zu einem anderen Sticker gehören.
+          const shape = ab && ['circle','pill','button'].includes(ab.kind) ? ab.kind : ribbonShape;
+          if (shape === 'pill')   addPillBadge(cc);
+          else if (shape === 'button') addButtonBadge(cc);
+          else if (shape === 'organic') addOrganicBadge(cc);
           else addCircleBadge(cc);
         }
       };
@@ -11475,7 +11478,29 @@ function ribbonLineHasScale(b,text,startIdx) {
   for(let i=0;i<text.length;i++) if((ribbonStyleAt(b,startIdx+i).scale||1)!==1) return true;
   return false;
 }
-function drawRibbonStyledLine(c,b,text,startIdx,cx,y,baseFs,fill) {
+// Vertical metrics of one styled line, for laying out lines with enlarged characters.
+// asc: cap height of the largest character; desc: deepest descender, at least the
+// base-size descender, so plain lines keep the same spacing as before.
+function ribbonLineVMetrics(c,b,text,startIdx,baseFs) {
+  const base=ribbonStyleAt(b,-1);
+  c.textBaseline='alphabetic';
+  c.font=`${base.weight} ${Math.max(8,Math.round(baseFs))}px ${ribbonFontForWeight(base.weight)}`;
+  const baseAsc=c.measureText('H').actualBoundingBoxAscent;
+  const baseDesc=c.measureText('p').actualBoundingBoxDescent;
+  let asc=baseAsc, desc=baseDesc;
+  for(let i=0;i<text.length;i++){
+    if(/\s/.test(text[i])) continue;
+    const st=ribbonStyleAt(b,startIdx+i), fs=Math.max(8,Math.round(baseFs*st.scale));
+    c.font=`${st.weight} ${fs}px ${ribbonFontForWeight(st.weight)}`;
+    asc=Math.max(asc,c.measureText('H').actualBoundingBoxAscent);
+    desc=Math.max(desc,c.measureText(text[i]).actualBoundingBoxDescent);
+  }
+  c.textBaseline='middle';
+  return {asc,desc,baseAsc,baseDesc};
+}
+// baseline (optional): draw every character on this alphabetic baseline instead of
+// centring the line on y.
+function drawRibbonStyledLine(c,b,text,startIdx,cx,y,baseFs,fill,baseline) {
   if (!text) return;
   const m=ribbonLineMetrics(c,b,text,startIdx,baseFs);
   let x=cx-m.w/2;
@@ -11483,7 +11508,10 @@ function drawRibbonStyledLine(c,b,text,startIdx,cx,y,baseFs,fill) {
   // Mixed sizes share one baseline (e.g. big "30" next to a small "%"), placed where
   // base-size text sits with textBaseline 'middle'. Uniform lines keep the old path.
   let drawY=y;
-  if (ribbonLineHasScale(b,text,startIdx)) {
+  if (Number.isFinite(baseline)) {
+    c.textBaseline='alphabetic';
+    drawY=baseline;
+  } else if (ribbonLineHasScale(b,text,startIdx)) {
     const base=ribbonStyleAt(b,-1);
     c.font=`${base.weight} ${Math.max(8,Math.round(baseFs))}px ${ribbonFontForWeight(base.weight)}`;
     c.textBaseline='middle';
@@ -11581,9 +11609,11 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
     return m;
   });
   const scaleSum1 = lineScales1.reduce((sum, v) => sum + v, 0);
+  // An enlarged line only grows by the extra cap height above its baseline (~0.7 em).
+  const heightLines1 = lineScales1.reduce((sum, v) => sum + 1 + (v - 1) * 0.7, 0);
   if (lines1.length > 1 || scaleSum1 > lines1.length) {
     // Available height below icon ≈ 0.85r; without icon ≈ 1.1r
-    const maxFsForLines = Math.round(r * (hasIcon ? 0.85 : 1.1) / scaleSum1);
+    const maxFsForLines = Math.round(r * (hasIcon ? 0.85 : 1.1) / heightLines1);
     fs1 = Math.min(fs1, maxFsForLines);
   }
 
@@ -11621,31 +11651,45 @@ function drawBadgeText(c,b,cx,cy,r,t1,t2,hasIcon,iconH=0) {
   const lhFactor = Number.isFinite(b.lineHeightFactor) ? b.lineHeightFactor : 1;
   const lh1 = fs1 * lhFactor;
 
-  if (hasT1 && t2) {
-    // t1 (multi-line) + t2: t1 block above, t2 below
-    const totalT1H = lineScales1.reduce((sum, v) => sum + v * lh1, 0);
-    const blockTop = cy + offset - totalT1H / 2 - fs2 * 0.38;
-    c.fillStyle=makeTextFill(c,b,cx,cy,r,halfSpanX);
+  // Lines with enlarged characters: place baselines by real letter heights, so the
+  // visible gap under a big number equals the gap between normal lines and the
+  // block is centred on its letters. Plain text keeps the original box layout.
+  let mixedT1 = null;
+  if (hasT1 && scaleSum1 > lines1.length) {
+    const vm = lines1.map((ln, i) => ribbonLineVMetrics(c,b,ln,lineStarts1[i],fs1));
+    const gap = lh1 - vm[0].baseAsc - vm[0].baseDesc;
+    const baselines = [vm[0].asc];
+    for (let i = 1; i < vm.length; i++) baselines.push(baselines[i - 1] + vm[i - 1].desc + gap + vm[i].asc);
+    mixedT1 = {baselines, height:baselines[baselines.length - 1] + vm[vm.length - 1].desc};
+  }
+  const drawT1Lines = blockTop => {
+    if (mixedT1) {
+      lines1.forEach((ln, i) => drawRibbonStyledLine(c,b,ln,lineStarts1[i],cx,0,fs1,c.fillStyle,blockTop + mixedT1.baselines[i]));
+      return;
+    }
     let _lineTop = blockTop;
     lines1.forEach((ln, i) => {
       const _lh = lh1 * lineScales1[i];
       drawRibbonStyledLine(c,b,ln,lineStarts1[i],cx,_lineTop + _lh / 2,fs1,c.fillStyle);
       _lineTop += _lh;
     });
+  };
+
+  if (hasT1 && t2) {
+    // t1 (multi-line) + t2: t1 block above, t2 below
+    const totalT1H = mixedT1 ? mixedT1.height : lineScales1.reduce((sum, v) => sum + v * lh1, 0);
+    const blockTop = cy + offset - totalT1H / 2 - fs2 * 0.38;
+    c.fillStyle=makeTextFill(c,b,cx,cy,r,halfSpanX);
+    drawT1Lines(blockTop);
     c.font=`${light.weight} ${fs2}px ${light.family}`;
     c.fillStyle=makeTextFill(c,b,cx,cy,r,halfSpanX);
     c.fillText(t2, cx, blockTop + totalT1H + fs2 * 0.38);
   } else if (hasT1) {
     // Only t1 (multi-line): center the whole block vertically
-    const totalT1H = lineScales1.reduce((sum, v) => sum + v * lh1, 0);
+    const totalT1H = mixedT1 ? mixedT1.height : lineScales1.reduce((sum, v) => sum + v * lh1, 0);
     const blockTop = cy + offset - totalT1H / 2;
     c.fillStyle=makeTextFill(c,b,cx,cy,r,halfSpanX);
-    let _lineTop = blockTop;
-    lines1.forEach((ln, i) => {
-      const _lh = lh1 * lineScales1[i];
-      drawRibbonStyledLine(c,b,ln,lineStarts1[i],cx,_lineTop + _lh / 2,fs1,c.fillStyle);
-      _lineTop += _lh;
-    });
+    drawT1Lines(blockTop);
   } else {
     // Only t2 (single line)
     c.font=`${light.weight} ${fs2}px ${light.family}`;
